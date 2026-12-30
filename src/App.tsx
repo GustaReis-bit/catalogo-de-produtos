@@ -17,13 +17,13 @@ import NotFoundPage from './pages/NotFoundPage';
 
 /** Abre cada página no topo; ao voltar no navegador ou só trocar o estado da rota, mantém a posição. */
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { key } = useLocation();
   const navigationType = useNavigationType();
 
   // Antes de pintar: a animação da foto mede a posição já no topo da página.
   useLayoutEffect(() => {
     if (navigationType === 'PUSH') window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, navigationType]);
+  }, [key, navigationType]);
 
   return null;
 }

@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { fetchCategoryTotals } from '../api/products';
 import CategoryArt from '../components/CategoryArt';
 import Storefront from '../components/Storefront';
 import { useProducts } from '../hooks/useProducts';
@@ -6,17 +8,23 @@ import { useSession } from '../hooks/useSession';
 import { CATEGORIES, CATEGORY_PT, categoryPath } from '../types';
 
 export default function HomePage() {
-  const { products, status } = useProducts();
+  const { products, status } = useProducts({ inStock: true, size: 8 });
+  const [totals, setTotals] = useState<Record<string, number>>({});
   const { canEdit } = useSession();
 
+  useEffect(() => {
+    // Sem os totais, a lista de corredores continua útil: não vale mostrar erro.
+    fetchCategoryTotals().then(setTotals).catch(() => {});
+  }, []);
+
   const countLabel = (category: string) => {
-    const n = products.filter((p) => p.category === category).length;
-    return n === 0 ? '' : n === 1 ? '1 produto' : `${n} produtos`;
+    const n = totals[category];
+    return !n ? '' : n === 1 ? '1 produto' : `${n} produtos`;
   };
 
   return (
     <main>
-      <Storefront products={products} loading={status === 'loading'} />
+      <Storefront newest={products} loading={status === 'loading'} />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24" aria-labelledby="categorias">
         <h2 id="categorias" className="page-title mb-8">Escolha um corredor</h2>

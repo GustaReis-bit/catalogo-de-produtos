@@ -26,15 +26,15 @@ function DetailSkeleton() {
 // ─── Produtos relacionados ─────────────────────────────────────────────────────
 
 function RelatedProducts({ product }: { product: Product }) {
-  const { products } = useProducts();
-  const others = products.filter((p) => p.id !== product.id && p.stock > 0);
-  // Primeiro os da mesma categoria; o resto completa a fileira.
-  const related = [
-    ...others.filter((p) => p.category === product.category),
-    ...others.filter((p) => p.category !== product.category),
-  ].slice(0, RELATED);
+  // Um a mais em cada busca, porque o próprio produto pode vir junto.
+  const same = useProducts({ category: product.category, inStock: true, size: RELATED + 1 });
+  const newest = useProducts({ inStock: true, size: RELATED + 1 });
+  // Primeiro os da mesma categoria; os mais novos completam a fileira.
+  const related = [...same.products, ...newest.products.filter((p) => p.category !== product.category)]
+    .filter((p) => p.id !== product.id)
+    .slice(0, RELATED);
 
-  if (related.length === 0) return null;
+  if (same.status === 'loading' || newest.status === 'loading' || related.length === 0) return null;
 
   return (
     <section className="mt-24" aria-labelledby="relacionados">

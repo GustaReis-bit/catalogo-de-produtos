@@ -42,11 +42,12 @@ function ShelfItem({ product, category, index }: ShelfItemProps) {
 }
 
 interface Props {
-  products: Product[];
+  /** Os mais novos com estoque, no máximo 8 */
+  newest: Product[];
   loading: boolean;
 }
 
-export default function Storefront({ products, loading }: Props) {
+export default function Storefront({ newest, loading }: Props) {
   const [firstVisit] = useState(!shopOpened);
   const [timedOut, setTimedOut] = useState(false);
   const open = !loading || timedOut;
@@ -58,10 +59,6 @@ export default function Storefront({ products, loading }: Props) {
     return () => clearTimeout(t);
   }, []);
 
-  const newest = products
-    .filter((p) => p.stock > 0)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, SHELF_SPOTS);
   const fillers = CATEGORIES
     .filter((c) => c !== 'All' && !newest.some((p) => p.category === c))
     .slice(0, SHELF_SPOTS - newest.length);

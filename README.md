@@ -7,7 +7,7 @@ Uma aplicação web de catálogo de produtos desenvolvida com React, TypeScript 
 ## 🚀 Visão geral
 
 - Interface responsiva e moderna com Tailwind CSS
-- Busca por produtos e filtro por categorias
+- Busca, filtros, ordenação e páginas feitos no banco
 - Página de detalhes com informações, estoque e ação de exclusão
 - Formulário de cadastro validado para novos produtos
 - Integração com API REST em Spring Boot usando Axios
@@ -133,7 +133,7 @@ Abra `http://localhost:5173` no navegador.
 ## 🌐 Rotas da aplicação
 
 - `/` — página inicial com a vitrine
-- `/catalogo` — catálogo de produtos (aceita `?categoria=`)
+- `/catalogo` — catálogo de produtos (aceita `?busca=`, `categoria`, `min`, `max`, `ordem` e `pagina`)
 - `/entrar` — login da equipe
 - `/new` — página de criação de novo produto (exige login)
 - `/edit/:id` — edição do produto (exige login)
@@ -152,7 +152,5 @@ Abra `http://localhost:5173` no navegador.
 
 ## 💡 Melhorias futuras
 
-- Paginação e ordenação
-- Filtro avançado por faixa de preço e estoque
 - Hospedagem do backend
 
