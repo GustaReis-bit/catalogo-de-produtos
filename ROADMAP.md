@@ -1,9 +1,11 @@
 # Plano de versões
 
+Projeto de portfólio: precisa chamar a atenção à primeira vista e funcionar de verdade, com front e back próprios.
+
 Cada versão entrega algo que dá para usar e testar. A ordem pode mudar conforme o projeto anda.
 
 ```text
-v0.1 Back  →  v0.2 Testes no PR  →  v0.3 Imagens  →  v0.4 Login  →  v0.5 Busca  →  v1.0 No ar
+v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar
 ```
 
 ## v0.1: Back próprio
@@ -14,15 +16,41 @@ v0.1 Back  →  v0.2 Testes no PR  →  v0.3 Imagens  →  v0.4 Login  →  v0.5
 
 **Pronto quando:** o PR do back estiver na `main`.
 
-## v0.2: Testes automáticos em cada PR
+## v0.2: Novo front
 
-- [ ] Corrigir os 2 erros de lint do front
+Refazer todas as telas, com muito mais detalhe e animação, sempre usando os dados da API.
+
+**Direção visual**
+- Mesmas cores: tons de tinta (`ink`), creme (`cream`, `parchment`) e âmbar nos destaques.
+- Letra nova, escolhida depois de comparar opções na própria tela.
+- Animações com propósito: chamam a atenção na entrada e ajudam a navegar, sem deixar o site lento.
+
+**Etapas, um PR para cada**
+- [ ] **Base visual:** fontes, botões, campos, menu e rodapé novos
+- [ ] **Página inicial:** abertura de impacto com título animado, produtos em destaque e seções que aparecem ao rolar
+- [ ] **Catálogo:** cartões com efeito ao passar o mouse e filtros que reorganizam a lista com movimento
+- [ ] **Página do produto:** a imagem do cartão se expande até virar a página, com produtos relacionados
+- [ ] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro
+- [ ] **Acabamento:** telas de carregamento, lista vazia, erro e página 404
+- [ ] Produtos de exemplo, com boas fotos, para a demonstração
+
+**Cuidados em todas as etapas**
+- Funcionar bem no celular.
+- Respeitar quem desativa animações no sistema (`prefers-reduced-motion`).
+- Dar para usar pelo teclado e manter bom contraste.
+- Corrigir os 2 erros de lint que já existem.
+
+**Pronto quando:** todas as telas estiverem no visual novo, e cadastrar, editar, excluir e filtrar funcionarem com a API.
+**Conceito novo:** animação em React e sistema de design.
+
+## v0.3: Testes automáticos em cada PR
+
 - [ ] GitHub Actions rodando lint e build do front e testes do back
 
 **Pronto quando:** todo PR mostrar no GitHub se passou ou quebrou.
 **Conceito novo:** integração contínua (CI).
 
-## v0.3: Upload de imagens
+## v0.4: Upload de imagens
 
 - [ ] Endpoint que recebe a foto, com limite de tamanho e de tipo
 - [ ] Formulário enviando o arquivo de verdade
@@ -31,16 +59,16 @@ v0.1 Back  →  v0.2 Testes no PR  →  v0.3 Imagens  →  v0.4 Login  →  v0.5
 **Pronto quando:** a foto enviada do computador continuar aparecendo depois de recarregar a página.
 **Conceito novo:** upload de arquivos (`MultipartFile`).
 
-## v0.4: Login
+## v0.5: Login
 
 - [ ] Tabela de usuários, com senha protegida por hash
 - [ ] Só quem está logado cadastra, edita e exclui; ver o catálogo continua livre
-- [ ] Tela de login no front
+- [ ] Tela de login no novo visual
 
 **Pronto quando:** a API recusar alterações de quem não fez login.
 **Conceito novo:** Spring Security.
 
-## v0.5: Busca e paginação no servidor
+## v0.6: Busca e paginação no servidor
 
 - [ ] Busca, filtro por categoria e faixa de preço feitos no banco
 - [ ] Paginação e ordenação
@@ -55,7 +83,12 @@ v0.1 Back  →  v0.2 Testes no PR  →  v0.3 Imagens  →  v0.4 Login  →  v0.5
 - [ ] Definir `VITE_API_URL` na Vercel e remover a MockAPI do código
 
 **Pronto quando:** o site publicado usar a API própria.
-**Depende de:** v0.3 e v0.4, porque sem login qualquer pessoa poderia apagar produtos.
+**Depende de:** v0.4 e v0.5, porque sem login qualquer pessoa poderia apagar produtos.
+
+## Ideias em aberto
+
+- **Avaliação com estrelas:** hoje a nota é sorteada no cadastro. Decidir entre avaliações de verdade e remover.
+- **Ação do visitante:** decidir se ele só olha os produtos ou também monta um carrinho ou chama no WhatsApp.
 
 ## Como trabalhamos
 
