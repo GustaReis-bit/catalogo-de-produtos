@@ -124,6 +124,14 @@
     }
   }
 
+  /* Página do produto */
+  .product-stage { @apply relative border-b-[14px] border-ink-700; box-shadow: 0 12px 0 -2px #15110e; }
+  .product-info > * { animation: fadeUp 0.5s calc(0.15s + var(--i, 0) * 70ms) ease-out backwards; }
+  .product-info > :nth-child(2) { --i: 1; }
+  .product-info > :nth-child(3) { --i: 2; }
+  .product-info > :nth-child(4) { --i: 3; }
+  .product-info > :nth-child(n + 5) { --i: 4; }
+
   /* Corredores */
   .aisle-link {
     @apply relative flex items-center gap-6 py-3 pr-24 sm:pr-40 overflow-hidden transition-[background-color,color,padding] duration-200

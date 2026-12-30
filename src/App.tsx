@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
@@ -16,7 +16,8 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
 
-  useEffect(() => {
+  // Antes de pintar: a animação da foto mede a posição já no topo da página.
+  useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, navigationType]);
 
