@@ -1,150 +1,109 @@
-# Catálogo de Produtos
+# Palladium: catálogo de produtos
 
-Uma aplicação web de catálogo de produtos desenvolvida com React, TypeScript e Vite. O projeto oferece um fluxo completo para exibir produtos, filtrá-los, navegar pelos detalhes e cadastrar novos itens.
+[![CI](https://github.com/GustaReis-bit/catalogo-de-produtos/actions/workflows/ci.yml/badge.svg)](https://github.com/GustaReis-bit/catalogo-de-produtos/actions/workflows/ci.yml)
 
----
+Uma loja virtual com cara de loja de rua: a porta sobe, as luzes acendem e os produtos aparecem nas prateleiras. O site é feito em React, com uma API própria em Spring Boot e banco PostgreSQL.
 
-## 🚀 Visão geral
+**[Abrir o site](https://catalogo-de-produtos-zeta.vercel.app)**. A API dorme quando não há visitas, então a primeira abertura pode levar cerca de 10 segundos.
 
-- Interface responsiva e moderna com Tailwind CSS
-- Busca, filtros, ordenação e páginas feitos no banco
-- Página de detalhes com informações, estoque e ação de exclusão
-- Formulário de cadastro validado para novos produtos
-- Integração com API REST em Spring Boot usando Axios
-- Layout adaptado para desktop e mobile
+![A porta da loja sobe, as luzes acendem sobre os produtos e a foto de um deles se expande até virar a página do produto](docs/abertura.gif)
 
----
+## O que dá para fazer
 
-## 📦 Tecnologias
+**Quem visita**
+- Buscar sem se preocupar com acentos: "cafe" encontra "Café especial em grãos".
+- Filtrar por categoria e preço, ordenar e mudar de página. Os filtros ficam no endereço, então o link pode ser compartilhado.
+- Abrir um produto e ver a foto do cartão crescer até virar a página.
 
-- React 19
-- TypeScript 6
-- Vite
-- React Router DOM
-- Axios
-- Tailwind CSS
-- ESLint
-- Java 21 + Spring Boot (API em `backend/`)
-- PostgreSQL + Flyway
+**Quem cuida da loja**
+- Cadastrar, editar e excluir produtos, com prévia do cartão enquanto escreve.
+- Enviar fotos do computador, reduzidas no navegador antes do envio.
+- Trocar a senha, o que desconecta os outros aparelhos.
 
----
+## Telas
 
-## ⚙️ Instalação
+| Catálogo | Produto |
+|---|---|
+| ![Catálogo com busca, filtros por categoria e preço e cartões de produtos](docs/catalogo.jpg) | ![Página de um fone de ouvido, com foto grande, preço e estoque](docs/produto.jpg) |
 
-**Backend** (precisa do JDK 21 ou superior e do Docker rodando). O PostgreSQL sobe sozinho junto com a API:
+![Edição de um produto, com a prévia do cartão ao lado do formulário](docs/edicao.jpg)
+
+![Página inicial, catálogo e produto no celular](docs/celular.jpg)
+
+## Tecnologias
+
+| Parte | Ferramentas |
+|---|---|
+| Site | React 19, TypeScript, Vite, Tailwind CSS, React Router, Axios |
+| API | Java 21, Spring Boot 4, Spring Data JPA, Spring Security, Spring Session |
+| Banco | PostgreSQL 18, com a estrutura versionada pelo Flyway |
+| Testes | JUnit e Testcontainers, com um PostgreSQL de verdade; GitHub Actions em cada PR |
+| Hospedagem | Vercel (site e API em contêiner) e Neon (banco) |
+
+## Como as partes se ligam
+
+```mermaid
+flowchart LR
+  N[Navegador] --> V[Vercel]
+  V -->|páginas| S[Site em React]
+  V -->|/api| A[API Spring Boot]
+  A --> B[(PostgreSQL no Neon)]
+```
+
+Site e API ficam no mesmo endereço. Assim o cookie de login funciona sem liberar acesso a outros domínios.
+
+## Decisões do projeto
+
+- **Animação sem biblioteca.** Os movimentos usam CSS e recursos do próprio navegador, e respeitam quem desativa animações no sistema.
+- **Busca no banco.** O site carrega só uma página de produtos por vez, em vez de baixar o catálogo inteiro.
+- **Login por cookie de sessão.** O JavaScript da página não consegue ler o cookie, e a API exige um token contra pedidos forjados por outros sites.
+- **Sessões no banco.** O login continua valendo quando a API dorme ou roda em mais de uma cópia.
+- **Senhas protegidas.** O banco guarda só o hash, e cada IP tem 5 tentativas a cada 15 minutos.
+- **Fotos no PostgreSQL.** O contêiner da API não guarda arquivos entre reinícios. As fotos que nenhum produto usa são apagadas depois de uma hora, no envio seguinte.
+
+O [plano de versões](ROADMAP.md) mostra o que entrou em cada etapa e as ideias em aberto.
+
+## Rodar no seu computador
+
+Você precisa do Node 24, do JDK 21 ou superior e do Docker ligado.
+
+**1. API.** O PostgreSQL sobe junto:
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-Para cadastrar produtos, entre em `http://localhost:5173/entrar` com o usuário de desenvolvimento, que está em `backend/src/main/resources/application-dev.properties`.
-
-Para encher a loja com produtos de exemplo, com a API rodando:
-
-```bash
-docker compose exec -T postgres psql -U catalogo < exemplos.sql
-```
-
-Se a compilação falhar por falta de compilador, o `java` padrão é só um JRE. Aponte para o JDK antes de rodar, por exemplo: `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`.
-
-**Frontend**, em outro terminal:
+**2. Site**, em outro terminal, na raiz do projeto:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra `http://localhost:5173` no navegador.
+Abra `http://localhost:5173`.
 
----
+**3. Produtos de exemplo** (opcional), com a API rodando:
 
-## 🧪 Scripts úteis
-
-| Comando | Descrição |
-|---|---|
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera a build de produção |
-| `npm run preview` | Pré-visualiza a build de produção |
-| `npm run lint` | Executa o ESLint no projeto |
-| `./mvnw test` (em `backend/`) | Testa a API com um PostgreSQL temporário |
-
----
-
-## 📁 Estrutura do projeto
-
-```text
-.
-├─ backend/          # API Spring Boot + PostgreSQL
-├─ public/
-├─ src/
-│  ├─ api/
-│  │  └─ products.ts
-│  ├─ assets/
-│  ├─ components/
-│  │  ├─ ui/
-│  │  │  └─ SkeletonCard.tsx
-│  │  ├─ Navbar.tsx
-│  │  ├─ ProductCard.tsx
-│  │  ├─ ProductDetail.tsx
-│  │  ├─ ProductForm.tsx
-│  │  └─ ProductList.tsx
-│  ├─ hooks/
-│  │  └─ useProducts.ts
-│  ├─ pages/
-│  │  ├─ EditProductPage.tsx
-│  │  ├─ CatalogPage.tsx
-│  │  ├─ HomePage.tsx
-│  │  ├─ NewProductPage.tsx
-│  │  ├─ ProductDetailPage.tsx
-│  │  └─ NotFoundPage.tsx
-│  ├─ types/
-│  │  └─ index.ts
-│  ├─ App.css
-│  ├─ App.tsx
-│  ├─ index.css
-│  └─ main.tsx
-├─ eslint.config.js
-├─ index.html
-├─ package.json
-├─ postcss.config.js
-├─ tailwind.config.js
-├─ tsconfig.json
-├─ tsconfig.app.json
-├─ tsconfig.node.json
-├─ vite.config.ts
-└─ README.md
+```bash
+cd backend
+docker compose exec -T postgres psql -U catalogo < exemplos.sql
 ```
 
----
+Para cadastrar produtos, entre em `http://localhost:5173/entrar` com o usuário de desenvolvimento, que está em `backend/src/main/resources/application-dev.properties`.
 
-## 🔧 Arquivos principais
+Se a compilação falhar por falta de compilador, o `java` padrão é só um JRE. Aponte para o JDK antes de rodar, por exemplo: `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`.
 
-- `src/App.tsx` — rota principal e estrutura de navegação
-- `src/api/products.ts` — chamadas para API de produtos
-- `src/hooks/useProducts.ts` — hook de carregamento e estado de produtos
-- `src/components/ProductList.tsx` — lista produtos e aplica filtros
-- `src/components/ProductForm.tsx` — formulário de cadastro de produto
-- `src/components/ProductDetail.tsx` — exibe informações detalhadas do produto
-- `src/types/index.ts` — definições de tipos TypeScript compartilhadas
+### Comandos úteis
 
----
+| Comando | O que faz |
+|---|---|
+| `npm run lint` | Confere o código do site |
+| `npm run build` | Gera o site para publicação |
+| `./mvnw test` (em `backend/`) | Testa a API com um PostgreSQL temporário |
 
-## 🌐 Rotas da aplicação
+Para publicar a sua cópia, siga o [HOSPEDAGEM.md](HOSPEDAGEM.md).
 
-- `/` — página inicial com a vitrine
-- `/catalogo` — catálogo de produtos (aceita `?busca=`, `categoria`, `min`, `max`, `ordem` e `pagina`)
-- `/entrar` — login da equipe
-- `/new` — página de criação de novo produto (exige login)
-- `/edit/:id` — edição do produto (exige login)
-- `/senha` — troca de senha (exige login)
-- `/product/:id` — detalhe do produto
-- `*` — página 404
+## Créditos
 
----
-
-## ℹ️ Observações
-
-- O front chama sempre `/api`. Em desenvolvimento, o proxy do Vite leva à API local; no site publicado, o `vercel.json`.
-- Para publicar, veja o [HOSPEDAGEM.md](HOSPEDAGEM.md).
-- As fotos enviadas são reduzidas no navegador e guardadas no PostgreSQL. As que nenhum produto usa são apagadas depois de uma hora, no envio seguinte.
+Os produtos, preços e notas são fictícios. As fotos são do [Unsplash](https://unsplash.com/license).
