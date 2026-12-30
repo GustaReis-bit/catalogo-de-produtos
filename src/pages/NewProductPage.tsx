@@ -9,25 +9,24 @@ export default function NewProductPage() {
   return (
     <main className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
       {/* Navegação breadcrumbs */}
-      <nav className="flex items-center gap-2 text-xs text-ink-400 mb-8 font-mono">
-        <button onClick={() => navigate('/')} className="hover:text-ink-700 transition-colors">
-          Catalogo
+      <nav className="flex items-center gap-2 text-sm text-ink-300 mb-8">
+        <button onClick={() => navigate('/')} className="hover:text-cream transition-colors">
+          Catálogo
         </button>
         <span>/</span>
-        <span className="text-ink-600">Novo Produto</span>
+        <span className="text-ink-200">Novo Produto</span>
       </nav>
 
       {/* Cabeçalho */}
       <div className="mb-8">
-        <p className="text-xs font-mono text-ink-400 uppercase tracking-widest mb-1">Criar</p>
-        <h1 className="font-display text-3xl font-bold text-ink-950">Novo Produto</h1>
-        <p className="text-ink-400 text-sm mt-1.5">
+        <h1 className="page-title">Novo Produto</h1>
+        <p className="text-ink-200 text-lg mt-3">
           Preencha os detalhes abaixo para adicionar um produto ao catálogo.
         </p>
       </div>
 
       {/* Divisor */}
-      <div className="border-t border-ink-100 mb-8" />
+      <div className="border-t border-ink-800 mb-8" />
 
       <ProductForm />
     </main>

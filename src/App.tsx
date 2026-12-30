@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 
 import HomePage from './pages/HomePage';
 import ProductDetailPage from './pages/ProductDetailPage';
@@ -11,7 +12,7 @@ import NotFoundPage from './pages/NotFoundPage';
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-cream flex flex-col">
+      <div className="min-h-screen flex flex-col">
         <Navbar />
 
         <div className="flex-1">
@@ -40,17 +41,7 @@ export default function App() {
           </Routes>
         </div>
 
-        <footer className="border-t border-ink-100 py-5 mt-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-            <span className="font-mono text-xs text-ink-300">
-              Catálogo Palladium
-            </span>
-
-            <span className="font-mono text-xs text-ink-300">
-              {new Date().getFullYear()}
-            </span>
-          </div>
-        </footer>
+        <Footer />
       </div>
     </BrowserRouter>
   );

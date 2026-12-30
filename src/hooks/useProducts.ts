@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { fetchProducts, fetchProductById } from '../api/products';
 import type { Product, LoadingState } from '../types';
 
@@ -6,27 +6,37 @@ import type { Product, LoadingState } from '../types';
 
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [status, setStatus] = useState<LoadingState>('idle');
+  const [status, setStatus] = useState<LoadingState>('loading');
   const [error, setError] = useState<string | null>(null);
 
-  // Função para carregar a lista de produtos e atualizar o estado de carregamento/erro.
-  const load = useCallback(async () => {
+  const [attempt, setAttempt] = useState(0);
+
+  // Carrega a lista ao abrir a página e a cada nova tentativa.
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchProducts()
+      .then((data) => {
+        if (cancelled) return;
+        setProducts(data);
+        setStatus('success');
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : 'Failed to load products');
+        setStatus('error');
+      });
+
+    return () => { cancelled = true; };
+  }, [attempt]);
+
+  const refetch = () => {
     setStatus('loading');
     setError(null);
-    try {
-      const data = await fetchProducts();
-      setProducts(data);
-      setStatus('success');
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to load products';
-      setError(message);
-      setStatus('error');
-    }
-  }, []);
+    setAttempt((n) => n + 1);
+  };
 
-  useEffect(() => { load(); }, [load]);
-
-  return { products, status, error, refetch: load };
+  return { products, status, error, refetch };
 }
 
 // ─── Hook de produto único ────────────────────────────────────────────────────

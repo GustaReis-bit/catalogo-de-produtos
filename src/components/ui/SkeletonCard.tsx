@@ -3,7 +3,7 @@
 
 export default function SkeletonCard() {
   return (
-    <div className="bg-white border border-ink-100 rounded-sm overflow-hidden">
+    <div className="bg-ink-900/50 border border-ink-800 rounded-[3px] overflow-hidden">
       {/* Espaço reservado para imagem */}
       <div className="aspect-[4/3] shimmer-bg" />
       {/* Espaços reservados para conteúdo */}

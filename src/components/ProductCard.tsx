@@ -28,7 +28,7 @@ function StarRating({ rating }: { rating: number }) {
           className={`w-3.5 h-3.5 ${
             star <= Math.round(rating)
               ? 'text-amber-500'
-              : 'text-ink-200'
+              : 'text-ink-700'
           }`}
           fill="currentColor"
           viewBox="0 0 20 20"
@@ -37,7 +37,7 @@ function StarRating({ rating }: { rating: number }) {
         </svg>
       ))}
 
-      <span className="text-xs text-ink-400 ml-0.5 font-mono">
+      <span className="text-xs text-ink-300 ml-0.5">
         {rating.toFixed(1)}
       </span>
     </div>
@@ -53,12 +53,12 @@ export default function ProductCard({ product, index = 0 }: Props) {
   return (
     <Link
       to={`/product/${product.id}`}
-      className={`group block bg-white border border-ink-100 rounded-sm overflow-hidden
-                  hover:border-ink-300 hover:shadow-lg hover:-translate-y-0.5
+      className={`group block bg-ink-900/50 border border-ink-800 rounded-[3px] overflow-hidden
+                  hover:border-amber-500 hover:shadow-lg hover:-translate-y-0.5
                   transition-all duration-200 animate-fade-up ${staggerClass}`}
     >
       {/* Imagem */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-parchment">
+      <div className="relative aspect-[4/3] overflow-hidden bg-ink-900">
         <img
           src={
             product.image ||
@@ -75,16 +75,15 @@ export default function ProductCard({ product, index = 0 }: Props) {
 
         {/* Badge de categoria */}
         <span
-          className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-white/90 backdrop-blur-sm
-                     text-ink-700 text-xs font-medium border border-ink-100 rounded-sm"
+          className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-cream text-ink-950 text-sm font-medium rounded-[3px]"
         >
           {CATEGORY_PT[product.category] || product.category}
         </span>
 
         {/* Sem estoque */}
         {product.stock === 0 && (
-          <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-            <span className="bg-ink-950 text-cream text-xs font-medium px-3 py-1">
+          <div className="absolute inset-0 bg-ink-950/60 flex items-center justify-center">
+            <span className="bg-cream text-ink-950 text-sm font-semibold px-3 py-1">
               Sem Estoque
             </span>
           </div>
@@ -93,8 +92,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
         {/* Estoque baixo */}
         {isLowStock && (
           <span
-            className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-amber-500 text-white
-                       text-xs font-medium rounded-sm"
+            className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-amber-500 text-ink-950 text-sm font-semibold rounded-[3px]"
           >
             Restam {product.stock}
           </span>
@@ -104,20 +102,19 @@ export default function ProductCard({ product, index = 0 }: Props) {
       {/* Conteúdo */}
       <div className="p-4">
         <h3
-          className="font-display font-semibold text-ink-950 text-base leading-snug mb-1
-                     group-hover:text-amber-700 transition-colors line-clamp-1"
+          className="font-display font-bold text-cream text-2xl leading-tight mb-1 group-hover:text-amber-400 transition-colors line-clamp-1"
         >
           {product.name}
         </h3>
 
-        <p className="text-ink-400 text-sm leading-relaxed line-clamp-2 mb-3">
+        <p className="text-ink-300 text-sm leading-relaxed line-clamp-2 mb-3">
           {product.description}
         </p>
 
         <div className="flex items-center justify-between">
           <StarRating rating={product.rating || 4.0} />
 
-          <span className="font-display font-semibold text-ink-950 text-lg">
+          <span className="font-display font-bold text-cream text-2xl">
             {Number(product.price).toLocaleString('pt-BR', {
               style: 'currency',
               currency: 'BRL',

@@ -4,9 +4,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        body: ['"DM Sans"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        display: ['"Big Shoulders Display"', 'Impact', 'sans-serif'],
+        sans: ['Barlow', 'sans-serif'],
       },
       colors: {
         ink: {
