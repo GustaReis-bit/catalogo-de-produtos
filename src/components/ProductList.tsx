@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from './ProductCard';
 import SkeletonCard from './ui/SkeletonCard';
+import { useReorderAnimation } from '../hooks/useReorderAnimation';
 import { CATEGORIES, CATEGORY_PT } from '../types';
 import type { Product } from '../types';
 
@@ -118,6 +119,9 @@ export default function ProductList({ products, loading, error, onRetry }: Props
 
   const hasFilters = !!(search || category);
 
+  const gridRef = useRef<HTMLUListElement>(null);
+  useReorderAnimation(gridRef, filtered);
+
   return (
     <section>
       <div className="mb-6 space-y-3">
@@ -126,7 +130,7 @@ export default function ProductList({ products, loading, error, onRetry }: Props
       </div>
 
       {!loading && !error && products.length > 0 && (
-        <p className="text-xs text-ink-300 mb-4">
+        <p className="text-sm text-ink-300 mb-4" aria-live="polite">
           {filtered.length} de {products.length} produtos
           {hasFilters && ' (filtrado)'}
         </p>
@@ -143,11 +147,13 @@ export default function ProductList({ products, loading, error, onRetry }: Props
       {!loading && !error && filtered.length === 0 && <EmptyState hasFilters={hasFilters} />}
 
       {!loading && !error && filtered.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filtered.map((product, i) => (
-            <ProductCard key={product.id} product={product} index={i} />
+        <ul ref={gridRef} className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filtered.map((product) => (
+            <li key={product.id} data-id={product.id}>
+              <ProductCard product={product} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );
