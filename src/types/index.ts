@@ -8,12 +8,13 @@ export interface Product {
   category: string;
   image: string;
   stock: number;
-  /** Vazia em produtos novos: ainda não existe tela de avaliação */
+  /** Média dos votos; nula enquanto ninguém votou */
   rating: number | null;
+  ratingCount: number;
   createdAt: string;
 }
 
-export type ProductFormData = Omit<Product, 'id' | 'createdAt' | 'rating'>;
+export type ProductFormData = Omit<Product, 'id' | 'createdAt' | 'rating' | 'ratingCount'>;
 
 // ─── Busca de produtos ────────────────────────────────────────────────────────
 

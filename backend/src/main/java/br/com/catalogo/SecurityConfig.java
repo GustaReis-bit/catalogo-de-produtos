@@ -31,6 +31,7 @@ public class SecurityConfig {
                         // Sem isto, um erro 404 ou 400 viraria 401 ao passar pela página interna de erro.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/images/**", "/api/session").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/products/*/rating").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(login -> login
                         .loginProcessingUrl("/api/login")

@@ -1,6 +1,7 @@
 package br.com.catalogo;
 
 import static org.hamcrest.Matchers.contains;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -18,8 +19,10 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -64,11 +67,45 @@ class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Vaso novo"))
                 .andExpect(jsonPath("$.price").value(25.0))
-                .andExpect(jsonPath("$.rating").value(4.5));
+                .andExpect(jsonPath("$.rating").isEmpty()); // só visitantes dão nota
 
         mvc.perform(delete(url).with(csrf())).andExpect(status().isNoContent());
         mvc.perform(get(url)).andExpect(status().isNotFound());
         mvc.perform(delete(url).with(csrf())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void visitanteAvaliaUmaVezPorRede() throws Exception {
+        Long id = jdbc.queryForObject("""
+                INSERT INTO products (name, description, price, category, image, stock, created_at)
+                VALUES ('Bola', 'Bola de futebol', 50, 'Sports', '', 5, now()) RETURNING id""", Long.class);
+        try {
+            vote(id, "10.0.0.1", 5).andExpect(jsonPath("$.rating").value(5.0)).andExpect(jsonPath("$.ratingCount").value(1));
+            vote(id, "10.0.0.2", 4).andExpect(jsonPath("$.rating").value(4.5)).andExpect(jsonPath("$.ratingCount").value(2));
+            // A mesma rede troca a nota, não soma outra.
+            vote(id, "10.0.0.1", 1).andExpect(jsonPath("$.rating").value(2.5)).andExpect(jsonPath("$.ratingCount").value(2));
+            mvc.perform(get("/api/products")).andExpect(jsonPath("$.items[0].rating").value(2.5));
+
+            vote(id, "10.0.0.3", 0).andExpect(status().isBadRequest());
+            vote(id, "10.0.0.3", 6).andExpect(status().isBadRequest());
+            vote(999_999L, "10.0.0.3", 5).andExpect(status().isNotFound());
+            mvc.perform(put("/api/products/" + id + "/rating").contentType(MediaType.APPLICATION_JSON).content("{\"stars\":5}"))
+                    .andExpect(status().isForbidden()); // sem o token contra pedidos forjados
+
+            jdbc.update("UPDATE ratings SET created_at = now() - interval '31 days' WHERE ip = '10.0.0.2'");
+            vote(id, "10.0.0.1", 5).andExpect(jsonPath("$.ratingCount").value(2)); // o voto antigo continua valendo
+            assertEquals(1, jdbc.queryForObject("SELECT count(ip) FROM ratings", Integer.class)); // mas o IP dele sumiu
+        } finally {
+            jdbc.update("DELETE FROM products");
+        }
+    }
+
+    private ResultActions vote(Long id, String ip, int stars) throws Exception {
+        return mvc.perform(put("/api/products/" + id + "/rating").with(csrf()).with(request -> {
+            request.setRemoteAddr(ip);
+            return request;
+        }).contentType(MediaType.APPLICATION_JSON).content("{\"stars\":" + stars + "}"));
     }
 
     @Test

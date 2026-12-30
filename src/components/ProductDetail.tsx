@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ProductImage from './ProductImage';
+import RatingInput from './RatingInput';
+import Star from './ui/Star';
 import { deleteProduct } from '../api/products';
 import { isUnauthorized } from '../api/session';
 import { setQuantity, useCart } from '../hooks/useCart';
@@ -58,6 +60,9 @@ export default function ProductDetail({ product }: Props) {
   };
 
   const stock = stockLabel(product.stock);
+  // Depois do voto, a média nova vem na resposta da API.
+  const [voted, setVoted] = useState<Product | null>(null);
+  const { rating, ratingCount } = voted ?? product;
   const inCart = useCart().cart[product.id] ?? 0;
 
   return (
@@ -80,11 +85,9 @@ export default function ProductDetail({ product }: Props) {
             className="px-2.5 py-0.5 bg-cream text-ink-950 font-medium rounded-[3px] hover:bg-amber-500 transition-colors">
             {CATEGORY_PT[product.category] ?? product.category}
           </Link>
-          {!!product.rating && <span className="flex items-center gap-1.5 text-ink-200">
-            <svg className="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-            {product.rating.toFixed(1)} de avaliação
+          {!!rating && <span className="flex items-center gap-1.5 text-ink-200">
+            <Star className="w-4 h-4 text-amber-500" />
+            {rating.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} em {ratingCount === 1 ? '1 avaliação' : `${ratingCount} avaliações`}
           </span>}
         </div>
 
@@ -116,6 +119,8 @@ export default function ProductDetail({ product }: Props) {
             {inCart > 0 && <Link to="/carrinho" className="btn btn-outline flex-1">Ver carrinho ({inCart} deste)</Link>}
           </span>
         </div>}
+
+        <RatingInput productId={product.id} onRated={setVoted} />
 
         {canEdit && <div>
           <div className="flex flex-col sm:flex-row gap-3">

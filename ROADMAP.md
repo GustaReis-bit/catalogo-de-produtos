@@ -5,7 +5,7 @@ Projeto de portfólio: precisa chamar a atenção à primeira vista e funcionar 
 Cada versão entrega algo que dá para usar e testar. A ordem pode mudar conforme o projeto anda.
 
 ```text
-v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar  →  v1.1 Conta  →  v1.2 Pedido
+v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar  →  v1.1 Conta  →  v1.2 Pedido  →  v1.3 Avaliações
 ```
 
 ## v0.1: Back próprio
@@ -102,9 +102,14 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 **Pronto quando:** um visitante conseguir montar e enviar um pedido.
 **Conceito novo:** estado compartilhado fora do React (`useSyncExternalStore`).
 
-## Ideias em aberto
+## v1.3: Avaliações
 
-- **Avaliação com estrelas:** produtos novos nascem sem nota. Decidir entre avaliações de verdade e remover.
+- [x] Nota de 1 a 5 dada por visitantes, sem login, com a média feita no banco
+- [x] Um voto por rede em cada produto; votar de novo troca a nota
+- [x] O IP de quem votou é apagado depois de 30 dias
+
+**Pronto quando:** nenhuma nota da loja for inventada.
+**Conceito novo:** campo calculado no banco (`@Formula`) e gravação que insere ou atualiza (`ON CONFLICT`).
 
 ## Como trabalhamos
 

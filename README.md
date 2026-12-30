@@ -14,6 +14,7 @@ Uma loja virtual com cara de loja de rua: a porta sobe, as luzes acendem e os pr
 - Buscar sem se preocupar com acentos: "cafe" encontra "Café especial em grãos".
 - Filtrar por categoria e preço, ordenar e mudar de página. Os filtros ficam no endereço, então o link pode ser compartilhado.
 - Abrir um produto e ver a foto do cartão crescer até virar a página.
+- Dar uma nota de 1 a 5 aos produtos, sem precisar de conta.
 - Montar um carrinho e enviar o pedido pelo WhatsApp, com a mensagem pronta.
 
 **Quem cuida da loja**
@@ -60,6 +61,7 @@ Site e API ficam no mesmo endereço. Assim o cookie de login funciona sem libera
 - **Login por cookie de sessão.** O JavaScript da página não consegue ler o cookie, e a API exige um token contra pedidos forjados por outros sites.
 - **Sessões no banco.** O login continua valendo quando a API dorme ou roda em mais de uma cópia.
 - **Senhas protegidas.** O banco guarda só o hash, e cada IP tem 5 tentativas a cada 15 minutos.
+- **Avaliações sem conta e sem texto.** Cada rede tem um voto por produto, e o IP é apagado depois de 30 dias. Sem comentários, ninguém publica ofensas na loja.
 - **Fotos no PostgreSQL.** O contêiner da API não guarda arquivos entre reinícios. As fotos que nenhum produto usa são apagadas depois de uma hora, no envio seguinte.
 
 O [plano de versões](ROADMAP.md) mostra o que entrou em cada etapa e as ideias em aberto.
@@ -107,4 +109,4 @@ Para publicar a sua cópia, siga o [HOSPEDAGEM.md](HOSPEDAGEM.md).
 
 ## Créditos
 
-Os produtos, preços e notas são fictícios. As fotos são do [Unsplash](https://unsplash.com/license).
+Os produtos e preços são fictícios. As fotos são do [Unsplash](https://unsplash.com/license).
