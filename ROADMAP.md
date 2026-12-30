@@ -32,14 +32,13 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 - [x] **Catálogo:** cartões com efeito ao passar o mouse e filtros que reorganizam a lista com movimento
 - [x] **Página do produto:** a imagem do cartão se expande até virar a página, com produtos relacionados
 - [x] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro
-- [ ] **Acabamento:** telas de carregamento, lista vazia, erro e página 404
+- [x] **Acabamento:** telas de carregamento, lista vazia, erro e página 404
 - [x] Produtos de exemplo, com boas fotos, para a demonstração
 
 **Cuidados em todas as etapas**
 - Funcionar bem no celular.
 - Respeitar quem desativa animações no sistema (`prefers-reduced-motion`).
 - Dar para usar pelo teclado e manter bom contraste.
-- Corrigir os 2 erros de lint que já existem.
 
 **Pronto quando:** todas as telas estiverem no visual novo, e cadastrar, editar, excluir e filtrar funcionarem com a API.
 **Conceito novo:** animação em React e sistema de design.

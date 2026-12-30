@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import EmptyShelf from './EmptyShelf';
 import ProductCard from './ProductCard';
 import SkeletonCard from './ui/SkeletonCard';
 import { useReorderAnimation } from '../hooks/useReorderAnimation';
@@ -9,7 +10,7 @@ import type { Product } from '../types';
 interface Props {
   products: Product[];
   loading: boolean;
-  error: string | null;
+  error: boolean;
   onRetry: () => void;
 }
 
@@ -62,44 +63,6 @@ function CategoryFilter({ value, onChange }: { value: string; onChange: (v: stri
   );
 }
 
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in">
-      <div className="w-12 h-12 rounded-full bg-red-950 flex items-center justify-center mb-4">
-        <svg className="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-      </div>
-      <h3 className="font-display font-bold text-3xl text-cream mb-1">Algo deu errado</h3>
-      <p className="text-ink-300 text-sm mb-4 max-w-sm">{message}</p>
-      <button onClick={onRetry}
-        className="btn btn-primary">
-        Tentar novamente
-      </button>
-    </div>
-  );
-}
-
-function EmptyState({ hasFilters }: { hasFilters: boolean }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in">
-      <div className="w-16 h-16 rounded-full bg-ink-900 flex items-center justify-center mb-4">
-        <svg className="w-7 h-7 text-ink-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-        </svg>
-      </div>
-      <h3 className="font-display font-bold text-3xl text-cream mb-1">
-        {hasFilters ? 'Nenhum produto encontrado' : 'Nenhum produto cadastrado'}
-      </h3>
-      <p className="text-ink-300 text-sm">
-        {hasFilters ? 'Tente ajustar sua busca ou filtros.' : 'Adicione o primeiro produto para começar.'}
-      </p>
-    </div>
-  );
-}
-
 export default function ProductList({ products, loading, error, onRetry }: Props) {
   const [search, setSearch] = useState('');
   // A categoria fica no endereço para poder ser compartilhada e aberta pela página inicial.
@@ -129,22 +92,37 @@ export default function ProductList({ products, loading, error, onRetry }: Props
         <CategoryFilter value={category} onChange={(c) => setParams(c ? { categoria: c } : {}, { replace: true })} />
       </div>
 
-      {!loading && !error && products.length > 0 && (
+      {!error && (loading || products.length > 0) && (
         <p className="text-sm text-ink-300 mb-4" aria-live="polite">
-          {filtered.length} de {products.length} produtos
-          {hasFilters && ' (filtrado)'}
+          {loading ? 'Carregando produtos...' : `${filtered.length} de ${products.length} produtos`}
+          {!loading && hasFilters && ' (filtrado)'}
         </p>
       )}
 
-      {error && <ErrorState message={error} onRetry={onRetry} />}
+      {error && (
+        <EmptyShelf lit={false} title="A luz caiu por aqui"
+          text="Não conseguimos carregar os produtos. Confira a conexão e tente de novo.">
+          <button onClick={onRetry} className="btn btn-primary">Tentar de novo</button>
+        </EmptyShelf>
+      )}
 
       {loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" aria-hidden="true">
           {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
       )}
 
-      {!loading && !error && filtered.length === 0 && <EmptyState hasFilters={hasFilters} />}
+      {!loading && !error && filtered.length === 0 && (hasFilters ? (
+        <EmptyShelf title="Nada nesta prateleira" text="Nenhum produto combina com a busca e a categoria escolhidas.">
+          <button onClick={() => { setSearch(''); setParams({}, { replace: true }); }} className="btn btn-primary">
+            Ver todos os produtos
+          </button>
+        </EmptyShelf>
+      ) : (
+        <EmptyShelf title="As prateleiras estão vazias" text="Cadastre o primeiro produto para abrir a loja.">
+          <Link to="/new" className="btn btn-primary">Adicionar produto</Link>
+        </EmptyShelf>
+      ))}
 
       {!loading && !error && filtered.length > 0 && (
         <ul ref={gridRef} className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
