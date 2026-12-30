@@ -13,6 +13,7 @@ import ProductDetailPage from './pages/ProductDetailPage';
 import NewProductPage from './pages/NewProductPage';
 import EditProductPage from './pages/EditProductPage';
 import LoginPage from './pages/LoginPage';
+import PasswordPage from './pages/PasswordPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 /** Abre cada página no topo; ao voltar no navegador ou só trocar o estado da rota, mantém a posição. */
@@ -52,6 +53,7 @@ export default function App() {
             <Route element={<RequireLogin />}>
               <Route path="/new" element={<NewProductPage />} />
               <Route path="/edit/:id" element={<EditProductPage />} />
+              <Route path="/senha" element={<PasswordPage />} />
             </Route>
 
             <Route

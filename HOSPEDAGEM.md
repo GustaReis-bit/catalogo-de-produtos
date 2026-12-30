@@ -14,7 +14,7 @@ Faça nesta ordem, **antes** do merge que troca a MockAPI pela API:
 
 1. No projeto da Vercel, abra **Storage**, crie um banco **Neon** no plano gratuito, na região **Washington, D.C. (iad1)**, a mesma em que a API roda. Conecte ao projeto nos ambientes **Production** e **Preview**.
 2. Se a integração oferecer um banco separado para cada Preview, ative. Sem isso, um PR em teste altera os dados do site publicado.
-3. Em **Settings > Environment Variables**, crie `CATALOGO_ADMIN_USERNAME` e `CATALOGO_ADMIN_PASSWORD`, com uma senha longa que você não use em outro lugar. Elas valem só para criar o primeiro usuário: mudar depois não troca a senha.
+3. Em **Settings > Environment Variables**, crie `CATALOGO_ADMIN_USERNAME` e `CATALOGO_ADMIN_PASSWORD`, com uma senha longa que você não use em outro lugar. Elas valem só para criar o primeiro usuário: mudar depois não troca a senha; para isso, entre no site e use **Trocar senha**.
 4. Em **Deployments**, refaça o deploy do PR (**Redeploy**) e abra o endereço de Preview: a loja deve abrir vazia e `/entrar` deve aceitar o usuário.
 5. Faça o merge. A Vercel publica sozinha, e as tabelas são criadas quando a API inicia.
 6. Para encher a loja, cole o conteúdo de `backend/exemplos.sql` no editor SQL do Neon, no banco de produção.

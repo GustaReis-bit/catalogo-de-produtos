@@ -31,7 +31,7 @@ export default function Navbar() {
     <>
       {[
         { to: '/catalogo', label: 'Catálogo' },
-        ...(canEdit ? [{ to: '/new', label: 'Novo produto' }] : []),
+        ...(canEdit ? [{ to: '/new', label: 'Novo produto' }, { to: '/senha', label: 'Trocar senha' }] : []),
         ...(username === null ? [{ to: '/entrar', label: 'Entrar' }] : []),
       ].map(({ to, label }) => (
         <NavLink key={to} to={to} end className={linkCls} onClick={() => setMenuOpen(false)}>{label}</NavLink>
