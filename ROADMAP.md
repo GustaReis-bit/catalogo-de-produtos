@@ -22,12 +22,13 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 **Direção visual**
 - Mesmas cores: tons de tinta (`ink`), creme (`cream`, `parchment`) e âmbar nos destaques.
-- Letra nova, escolhida depois de comparar opções na própria tela.
+- Conceito **Vitrine**: o site é uma loja, com porta que sobe, toldo, prateleiras e luzes.
+- Letra nova: Big Shoulders Display nos títulos e Barlow nos textos.
 - Animações com propósito: chamam a atenção na entrada e ajudam a navegar, sem deixar o site lento.
 
 **Etapas, um PR para cada**
-- [ ] **Base visual:** fontes, botões, campos, menu e rodapé novos
-- [ ] **Página inicial:** abertura de impacto com título animado, produtos em destaque e seções que aparecem ao rolar
+- [x] **Base visual:** fontes, botões, campos, menu e rodapé novos
+- [ ] **Página inicial:** porta da loja que sobe, luzes que acendem sobre os produtos em destaque nas prateleiras e seções que aparecem ao rolar
 - [ ] **Catálogo:** cartões com efeito ao passar o mouse e filtros que reorganizam a lista com movimento
 - [ ] **Página do produto:** a imagem do cartão se expande até virar a página, com produtos relacionados
 - [ ] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro

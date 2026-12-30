@@ -52,32 +52,28 @@ interface ProductFormProps {
 }
 interface FieldProps {
   label: string;
+  htmlFor: string;
   error?: string;
   required?: boolean;
   children: React.ReactNode;
   hint?: string;
 }
 
-function Field({ label, error, required, children, hint }: FieldProps) {
+function Field({ label, htmlFor, error, required, children, hint }: FieldProps) {
   return (
     <div>
-      <label className="block text-sm font-medium text-ink-700 mb-1.5">
+      <label htmlFor={htmlFor} className="block font-medium text-ink-200 mb-1.5">
         {label}
-        {required && <span className="text-amber-600 ml-0.5">*</span>}
+        {required && <span className="text-amber-400 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {hint && !error && <p className="mt-1 text-sm text-ink-300">{hint}</p>}
+      {error && <p className="mt-1 text-sm text-red-300">{error}</p>}
     </div>
   );
 }
 
-const inputCls = (error?: string) =>
-  `w-full px-3 py-2.5 bg-white border rounded-sm text-ink-900 text-sm placeholder-ink-300
-   focus:outline-none focus:ring-1 transition-colors ${error
-    ? 'border-red-300 focus:border-red-400 focus:ring-red-200'
-    : 'border-ink-200 focus:border-ink-500 focus:ring-ink-200'
-  }`;
+const inputCls = (error?: string) => `field ${error ? 'field-error' : ''}`;
 
 export default function ProductForm({
   initialData = INITIAL,
@@ -167,15 +163,16 @@ export default function ProductForm({
     <form onSubmit={handleSubmit} className="space-y-5 animate-fade-up" style={{ opacity: 0 }} noValidate>
 
       {apiError && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-sm text-red-600 text-sm animate-fade-in">
+        <div className="p-3 bg-red-950 border border-red-800 rounded-[3px] text-red-200 animate-fade-in">
           {apiError}
         </div>
       )}
 
       {/* Nome */}
-      <Field label="Nome do produto" error={errors.name} required>
+      <Field label="Nome do produto" htmlFor="name" error={errors.name} required>
         <input
           type="text"
+          id="name"
           name="name"
           value={form.name}
           onChange={handleChange}
@@ -185,8 +182,9 @@ export default function ProductForm({
       </Field>
 
       {/* Descrição */}
-      <Field label="Descrição" error={errors.description} required>
+      <Field label="Descrição" htmlFor="description" error={errors.description} required>
         <textarea
+          id="description"
           name="description"
           value={form.description}
           onChange={handleChange}
@@ -198,27 +196,29 @@ export default function ProductForm({
 
       {/* Preço + Estoque */}
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Preço (R$)" error={errors.price} required>
+        <Field label="Preço (R$)" htmlFor="price" error={errors.price} required>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm pointer-events-none">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-700 pointer-events-none">
               R$
             </span>
             <input
               type="number"
+              id="price"
               name="price"
               value={form.price || ''}
               onChange={handleChange}
               placeholder="0,00"
               min={0}
               step={0.01}
-              className={`${inputCls(errors.price)} pl-9`}
+              className={`${inputCls(errors.price)} pl-11`}
             />
           </div>
         </Field>
-        <Field label="Qtd. em estoque" error={errors.stock} required>
+        <Field label="Qtd. em estoque" htmlFor="stock" error={errors.stock} required>
           <input
             type="number"
-            name="stock"
+            id="stock"
+          name="stock"
             value={form.stock || ''}
             onChange={handleChange}
             placeholder="0"
@@ -229,8 +229,9 @@ export default function ProductForm({
       </div>
 
       {/* Categoria */}
-      <Field label="Categoria" error={errors.category} required>
+      <Field label="Categoria" htmlFor="category" error={errors.category} required>
         <select
+          id="category"
           name="category"
           value={form.category}
           onChange={handleChange}
@@ -246,12 +247,14 @@ export default function ProductForm({
       {/* URL da imagem */}
       <Field
         label="Imagem do Produto"
+        htmlFor="image"
         error={errors.image}
         hint="Você pode informar uma URL ou selecionar uma imagem do computador."
       >
         <div className="space-y-3">
           <input
             type="url"
+            id="image"
             name="image"
             value={form.image.startsWith('blob:') ? '' : form.image}
             onChange={handleChange}
@@ -259,13 +262,14 @@ export default function ProductForm({
             className={inputCls(errors.image)}
           />
 
-          <div className="text-center text-xs text-ink-400">
+          <div className="text-center text-sm text-ink-300">
             ou
           </div>
 
           <input
             type="file"
             accept="image/*"
+            aria-label="Selecionar imagem do computador"
             onChange={handleImageUpload}
             className={inputCls()}
           />
@@ -274,7 +278,7 @@ export default function ProductForm({
 
       {/* Preview da imagem */}
       {(previewImage || (form.image && !errors.image)) && (
-        <div className="rounded-sm overflow-hidden border border-ink-100 h-56 animate-fade-in">
+        <div className="rounded-[3px] overflow-hidden border border-ink-800 h-56 animate-fade-in">
           <img
             src={previewImage || form.image}
             alt="Pré-visualização"
@@ -291,16 +295,14 @@ export default function ProductForm({
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="flex-1 px-6 py-3 border border-ink-200 text-ink-700 text-sm font-medium
-                     rounded-sm hover:bg-ink-50 transition-colors"
+          className="btn btn-outline flex-1"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 px-6 py-3 bg-ink-950 text-cream text-sm font-medium rounded-sm
-                     hover:bg-ink-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="btn btn-primary flex-1"
         >
           {submitting
             ? isEditing
