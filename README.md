@@ -14,6 +14,7 @@ Uma loja virtual com cara de loja de rua: a porta sobe, as luzes acendem e os pr
 - Buscar sem se preocupar com acentos: "cafe" encontra "Café especial em grãos".
 - Filtrar por categoria e preço, ordenar e mudar de página. Os filtros ficam no endereço, então o link pode ser compartilhado.
 - Abrir um produto e ver a foto do cartão crescer até virar a página.
+- Montar um carrinho e enviar o pedido pelo WhatsApp, com a mensagem pronta.
 
 **Quem cuida da loja**
 - Cadastrar, editar e excluir produtos, com prévia do cartão enquanto escreve.

@@ -19,6 +19,10 @@ Faça nesta ordem, **antes** do merge que troca a MockAPI pela API:
 5. Faça o merge. A Vercel publica sozinha, e as tabelas são criadas quando a API inicia.
 6. Para encher a loja, cole o conteúdo de `backend/exemplos.sql` no editor SQL do Neon, no banco de produção.
 
+## Receber os pedidos no seu WhatsApp
+
+Em **Settings > Environment Variables**, crie `VITE_WHATSAPP` com o número só em dígitos, com 55 e DDD, e refaça o deploy. O número fica visível para quem abrir o site. Sem a variável, quem faz o pedido escolhe para qual contato enviar.
+
 ## Se algo falhar
 
 - **A API não inicia:** veja os logs do deploy na Vercel. `UnknownHostException: ${PGHOST_UNPOOLED}` indica que o banco não foi conectado ao projeto.

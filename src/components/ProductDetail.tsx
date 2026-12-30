@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ProductImage from './ProductImage';
 import { deleteProduct } from '../api/products';
 import { isUnauthorized } from '../api/session';
+import { setQuantity, useCart } from '../hooks/useCart';
 import { useSession } from '../hooks/useSession';
 import { useExpandingPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORY_PT, categoryPath } from '../types';
@@ -57,6 +58,7 @@ export default function ProductDetail({ product }: Props) {
   };
 
   const stock = stockLabel(product.stock);
+  const inCart = useCart().cart[product.id] ?? 0;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
@@ -105,9 +107,19 @@ export default function ProductDetail({ product }: Props) {
             })}`}
         </p>
 
+        {product.stock > 0 && <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <button onClick={() => setQuantity(product.id, inCart + 1)} disabled={inCart >= product.stock}
+            className="btn btn-primary flex-1">
+            {inCart ? 'Colocar mais um' : 'Colocar no carrinho'}
+          </button>
+          <span role="status" className="flex flex-1 empty:hidden">
+            {inCart > 0 && <Link to="/carrinho" className="btn btn-outline flex-1">Ver carrinho ({inCart} deste)</Link>}
+          </span>
+        </div>}
+
         {canEdit && <div>
           <div className="flex flex-col sm:flex-row gap-3">
-            <Link to={`/edit/${product.id}`} className="btn btn-primary flex-1">Editar produto</Link>
+            <Link to={`/edit/${product.id}`} className="btn btn-outline flex-1">Editar produto</Link>
             <button
               onClick={handleDelete}
               disabled={deleting}

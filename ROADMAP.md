@@ -5,7 +5,7 @@ Projeto de portfólio: precisa chamar a atenção à primeira vista e funcionar 
 Cada versão entrega algo que dá para usar e testar. A ordem pode mudar conforme o projeto anda.
 
 ```text
-v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar  →  v1.1 Conta
+v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar  →  v1.1 Conta  →  v1.2 Pedido
 ```
 
 ## v0.1: Back próprio
@@ -94,10 +94,17 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 **Pronto quando:** a senha antiga deixar de valer em todo lugar.
 
+## v1.2: Pedido por WhatsApp
+
+- [x] Carrinho guardado no navegador, com preço e estoque sempre vindos da API
+- [x] Pedido enviado como mensagem pronta no WhatsApp, sem pagamento no site
+
+**Pronto quando:** um visitante conseguir montar e enviar um pedido.
+**Conceito novo:** estado compartilhado fora do React (`useSyncExternalStore`).
+
 ## Ideias em aberto
 
 - **Avaliação com estrelas:** produtos novos nascem sem nota. Decidir entre avaliações de verdade e remover.
-- **Ação do visitante:** decidir se ele só olha os produtos ou também monta um carrinho ou chama no WhatsApp.
 
 ## Como trabalhamos
 
