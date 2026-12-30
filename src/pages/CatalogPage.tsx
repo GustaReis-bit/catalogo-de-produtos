@@ -3,7 +3,7 @@ import ProductList from '../components/ProductList';
 import { useProducts } from '../hooks/useProducts';
 
 export default function CatalogPage() {
-  const { products, status, error, refetch } = useProducts();
+  const { products, status, refetch } = useProducts();
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -25,7 +25,7 @@ export default function CatalogPage() {
       <ProductList
         products={products}
         loading={status === 'loading'}
-        error={error}
+        error={status === 'error'}
         onRetry={refetch}
       />
     </main>

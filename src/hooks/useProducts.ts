@@ -7,8 +7,6 @@ import type { Product, LoadingState } from '../types';
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [status, setStatus] = useState<LoadingState>('loading');
-  const [error, setError] = useState<string | null>(null);
-
   const [attempt, setAttempt] = useState(0);
 
   // Carrega a lista ao abrir a página e a cada nova tentativa.
@@ -21,10 +19,8 @@ export function useProducts() {
         setProducts(data);
         setStatus('success');
       })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Failed to load products');
-        setStatus('error');
+      .catch(() => {
+        if (!cancelled) setStatus('error');
       });
 
     return () => { cancelled = true; };
@@ -32,11 +28,10 @@ export function useProducts() {
 
   const refetch = () => {
     setStatus('loading');
-    setError(null);
     setAttempt((n) => n + 1);
   };
 
-  return { products, status, error, refetch };
+  return { products, status, refetch };
 }
 
 // ─── Hook de produto único ────────────────────────────────────────────────────
