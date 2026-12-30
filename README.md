@@ -137,6 +137,7 @@ Abra `http://localhost:5173` no navegador.
 - `/entrar` — login da equipe
 - `/new` — página de criação de novo produto (exige login)
 - `/edit/:id` — edição do produto (exige login)
+- `/senha` — troca de senha (exige login)
 - `/product/:id` — detalhe do produto
 - `*` — página 404
 

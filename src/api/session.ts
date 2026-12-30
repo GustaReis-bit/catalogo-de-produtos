@@ -18,6 +18,11 @@ export async function logout() {
   await api.post('/logout');
 }
 
+/** Os outros aparelhos conectados com a senha antiga são desconectados; este continua. */
+export async function changePassword(current: string, next: string) {
+  await api.put('/session/password', { current, next });
+}
+
 /** 401: não reconhece quem pede. 403: falta o token, que também some quando a sessão é encerrada. */
 export const isUnauthorized = (err: unknown) =>
   isAxiosError(err) && [401, 403].includes(err.response?.status ?? 0);

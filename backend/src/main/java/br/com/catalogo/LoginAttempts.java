@@ -5,6 +5,7 @@ import java.io.IOException;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -14,14 +15,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Limita as tentativas de login por IP. Fica no banco porque a API pode dormir ou ter várias cópias.
+ * Limita, por IP, as tentativas de acertar a senha: no login e na troca de senha. Fica no banco porque a API pode dormir ou ter várias cópias.
  * Não é um componente do Spring de propósito: assim só roda dentro do Spring Security, e não em todo pedido.
  */
 // shortcut: quem tem muitos IPs contorna o limite; se virar problema, usar o firewall da Vercel.
 class LoginAttempts extends OncePerRequestFilter {
 
     private static final int MAX = 5;
-    private static final RequestMatcher LOGIN = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/login");
+    private static final RequestMatcher CHECKS_PASSWORD = new OrRequestMatcher(
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/login"),
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.PUT, "/api/session/password"));
 
     private final JdbcTemplate jdbc;
 
@@ -31,7 +34,7 @@ class LoginAttempts extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !LOGIN.matches(request);
+        return !CHECKS_PASSWORD.matches(request);
     }
 
     @Override
@@ -49,10 +52,11 @@ class LoginAttempts extends OncePerRequestFilter {
             return;
         }
         chain.doFilter(request, response);
+        if (response.getStatus() == 204) clear(request);
     }
 
-    /** Depois de um login certo, zera a contagem deste IP e apaga as vencidas. */
-    void clear(HttpServletRequest request) {
+    /** Depois de uma senha certa, zera a contagem deste IP e apaga as vencidas. */
+    private void clear(HttpServletRequest request) {
         jdbc.update("DELETE FROM login_attempts WHERE ip = ? OR started_at < now() - interval '15 minutes'",
                 request.getRemoteAddr());
     }

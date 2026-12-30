@@ -5,7 +5,7 @@ Projeto de portfólio: precisa chamar a atenção à primeira vista e funcionar 
 Cada versão entrega algo que dá para usar e testar. A ordem pode mudar conforme o projeto anda.
 
 ```text
-v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar
+v0.1 Back  →  v0.2 Novo front  →  v0.3 Testes no PR  →  v0.4 Imagens  →  v0.5 Login  →  v0.6 Busca  →  v1.0 No ar  →  v1.1 Conta
 ```
 
 ## v0.1: Back próprio
@@ -87,6 +87,12 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 **Pronto quando:** o site publicado usar a API própria.
 **Depende de:** v0.4 e v0.5, porque sem login qualquer pessoa poderia apagar produtos.
+
+## v1.1: Conta
+
+- [x] Trocar a senha pelo site, encerrando as sessões dos outros aparelhos
+
+**Pronto quando:** a senha antiga deixar de valer em todo lugar.
 
 ## Ideias em aberto
 

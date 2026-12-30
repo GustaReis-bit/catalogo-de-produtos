@@ -26,7 +26,6 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, JdbcTemplate jdbc) throws Exception {
-        LoginAttempts attempts = new LoginAttempts(jdbc);
         return http
                 .authorizeHttpRequests(auth -> auth
                         // Sem isto, um erro 404 ou 400 viraria 401 ao passar pela página interna de erro.
@@ -35,10 +34,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .formLogin(login -> login
                         .loginProcessingUrl("/api/login")
-                        .successHandler((request, response, user) -> {
-                            attempts.clear(request);
-                            response.setStatus(204);
-                        })
+                        .successHandler((request, response, user) -> response.setStatus(204))
                         .failureHandler((request, response, error) -> response.setStatus(401)))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
@@ -48,7 +44,7 @@ public class SecurityConfig {
                 .requestCache(cache -> cache.disable())
                 // Token contra pedidos forjados por outros sites; o axios lê o cookie e devolve no cabeçalho.
                 .csrf(csrf -> csrf.spa())
-                .addFilterBefore(attempts, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new LoginAttempts(jdbc), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
