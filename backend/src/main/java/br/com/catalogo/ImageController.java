@@ -55,7 +55,6 @@ public class ImageController {
                 .contentType(MediaType.parseMediaType(image.getContentType()))
                 // Uma foto nunca muda de conteúdo: trocar a foto cria outro id.
                 .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
-                .header("X-Content-Type-Options", "nosniff")
                 .body(image.getData());
     }
 

@@ -6,10 +6,12 @@ import type { Product, ProductFormData } from '../types';
 const BASE_URL =
   import.meta.env.VITE_API_URL ?? 'https://69fe52738c70b15fa3ca6976.mockapi.io/api/v1';
 
+/** Falso só no site publicado, que usa a MockAPI: ela não tem login nem recebe fotos. */
+export const hasBackend = !!import.meta.env.VITE_API_URL;
+
 const api = axios.create({
   baseURL: BASE_URL,
   timeout: 10000,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 // ─── Endpoints de produtos ───────────────────────────────────────────────────

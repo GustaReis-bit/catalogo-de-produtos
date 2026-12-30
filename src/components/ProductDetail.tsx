@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ProductImage from './ProductImage';
 import { deleteProduct } from '../api/products';
+import { isUnauthorized } from '../api/session';
+import { useSession } from '../hooks/useSession';
 import { useExpandingPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORY_PT, categoryPath } from '../types';
 import type { Product } from '../types';
@@ -27,13 +29,14 @@ export default function ProductDetail({ product }: Props) {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const { canEdit } = useSession();
   const photoRef = useRef<HTMLDivElement>(null);
   useExpandingPhoto(photoRef, product.id);
 
   // O primeiro clique pede confirmação; o segundo exclui.
   const handleDelete = async () => {
-    setDeleteFailed(false);
+    setDeleteError('');
     if (!confirmDelete) {
       setConfirmDelete(true);
       return;
@@ -44,10 +47,12 @@ export default function ProductDetail({ product }: Props) {
     try {
       await deleteProduct(product.id);
       navigate('/catalogo', { state: { notice: `"${product.name}" foi excluído` } });
-    } catch {
+    } catch (err) {
       setDeleting(false);
       setConfirmDelete(false);
-      setDeleteFailed(true);
+      setDeleteError(isUnauthorized(err)
+        ? 'Sua sessão terminou. Entre de novo para excluir.'
+        : 'Não foi possível excluir. Confira a conexão e tente de novo.');
     }
   };
 
@@ -100,7 +105,7 @@ export default function ProductDetail({ product }: Props) {
             })}`}
         </p>
 
-        <div>
+        {canEdit && <div>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link to={`/edit/${product.id}`} className="btn btn-primary flex-1">Editar produto</Link>
             <button
@@ -113,7 +118,7 @@ export default function ProductDetail({ product }: Props) {
           </div>
 
           <p className="text-red-300 mt-3 min-h-[1.5em]" role="status">
-            {deleteFailed && 'Não foi possível excluir. Confira a conexão e tente de novo.'}
+            {deleteError}
             {confirmDelete && !deleting && (
               <>
                 Clique de novo para excluir para sempre.
@@ -121,7 +126,7 @@ export default function ProductDetail({ product }: Props) {
               </>
             )}
           </p>
-        </div>
+        </div>}
       </div>
     </div>
   );

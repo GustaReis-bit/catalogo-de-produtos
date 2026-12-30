@@ -38,6 +38,8 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
+Para cadastrar produtos, entre em `http://localhost:5173/entrar` com o usuário de desenvolvimento, que está em `backend/src/main/resources/application-dev.properties`.
+
 Para encher a loja com produtos de exemplo, com a API rodando:
 
 ```bash
@@ -132,7 +134,9 @@ Abra `http://localhost:5173` no navegador.
 
 - `/` — página inicial com a vitrine
 - `/catalogo` — catálogo de produtos (aceita `?categoria=`)
-- `/new` — página de criação de novo produto
+- `/entrar` — login da equipe
+- `/new` — página de criação de novo produto (exige login)
+- `/edit/:id` — edição do produto (exige login)
 - `/product/:id` — detalhe do produto
 - `*` — página 404
 
@@ -148,7 +152,6 @@ Abra `http://localhost:5173` no navegador.
 
 ## 💡 Melhorias futuras
 
-- Autenticação de usuário
 - Paginação e ordenação
 - Filtro avançado por faixa de preço e estoque
 - Hospedagem do backend

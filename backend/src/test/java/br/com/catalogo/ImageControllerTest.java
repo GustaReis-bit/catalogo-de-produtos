@@ -1,6 +1,7 @@
 package br.com.catalogo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,6 +16,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -25,6 +27,7 @@ import com.jayway.jsonpath.JsonPath;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
+@WithMockUser
 class ImageControllerTest {
 
     private static final byte[] PNG = { (byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 1, 2, 3, 4 };
@@ -41,7 +44,7 @@ class ImageControllerTest {
     private String upload() throws Exception {
         // Nome e tipo errados de propósito: quem decide é o conteúdo.
         String body = mvc.perform(multipart("/api/images")
-                        .file(new MockMultipartFile("file", "foto.txt", "text/plain", PNG)))
+                        .file(new MockMultipartFile("file", "foto.txt", "text/plain", PNG)).with(csrf()))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.url");
@@ -60,7 +63,7 @@ class ImageControllerTest {
     void recusaArquivoQueNaoEImagem() throws Exception {
         for (String fake : new String[] { "", "<svg onload='alert(1)'/>", "RIFF" }) {
             mvc.perform(multipart("/api/images")
-                            .file(new MockMultipartFile("file", "foto.png", "image/png", fake.getBytes())))
+                            .file(new MockMultipartFile("file", "foto.png", "image/png", fake.getBytes())).with(csrf()))
                     .andExpect(status().isUnsupportedMediaType());
         }
     }
@@ -69,7 +72,7 @@ class ImageControllerTest {
     void apagaSoAsFotosAntigasSemProduto() throws Exception {
         String used = upload();
         String unused = upload();
-        mvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/products").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Vaso","description":"Descrição do produto","price":10,
                  "category":"Toys","image":"%s","stock":1}""".formatted(used))).andExpect(status().isCreated());
         assertEquals(2, jdbc.update("UPDATE images SET created_at = now() - interval '2 hours' WHERE '/api/images/' || id IN (?, ?)",

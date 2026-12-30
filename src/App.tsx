@@ -4,12 +4,15 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 're
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Notice from './components/Notice';
+import RequireLogin from './components/RequireLogin';
+import SessionProvider from './components/SessionProvider';
 
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import NewProductPage from './pages/NewProductPage';
 import EditProductPage from './pages/EditProductPage';
+import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 /** Abre cada página no topo; ao voltar no navegador ou só trocar o estado da rota, mantém a posição. */
@@ -28,6 +31,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <BrowserRouter>
+      <SessionProvider>
       <ScrollToTop />
       <div className="min-h-screen flex flex-col">
         <Navbar />
@@ -43,15 +47,12 @@ export default function App() {
               element={<ProductDetailPage />}
             />
 
-            <Route
-              path="/new"
-              element={<NewProductPage />}
-            />
+            <Route path="/entrar" element={<LoginPage />} />
 
-            <Route
-              path="/edit/:id"
-              element={<EditProductPage />}
-            />
+            <Route element={<RequireLogin />}>
+              <Route path="/new" element={<NewProductPage />} />
+              <Route path="/edit/:id" element={<EditProductPage />} />
+            </Route>
 
             <Route
               path="*"
@@ -63,6 +64,7 @@ export default function App() {
         <Footer />
         <Notice />
       </div>
+      </SessionProvider>
     </BrowserRouter>
   );
 }

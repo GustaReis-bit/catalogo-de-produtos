@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import ProductList from '../components/ProductList';
 import { useProducts } from '../hooks/useProducts';
+import { useSession } from '../hooks/useSession';
 
 export default function CatalogPage() {
   const { products, status, refetch } = useProducts();
+  const { canEdit } = useSession();
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -11,7 +13,7 @@ export default function CatalogPage() {
         <div>
           <h1 className="page-title">Catálogo de produtos</h1>
         </div>
-        <Link
+        {canEdit && <Link
           to="/new"
           className="btn btn-primary hidden sm:inline-flex flex-none"
         >
@@ -19,7 +21,7 @@ export default function CatalogPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           Adicionar produto
-        </Link>
+        </Link>}
       </div>
 
       <ProductList
