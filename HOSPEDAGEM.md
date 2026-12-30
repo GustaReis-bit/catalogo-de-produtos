@@ -21,6 +21,6 @@ Faça nesta ordem, **antes** do merge que troca a MockAPI pela API:
 
 ## Se algo falhar
 
-- **A API não inicia:** veja os logs do deploy na Vercel. `Could not resolve placeholder 'PGHOST_UNPOOLED'` indica que o banco não foi conectado ao projeto.
+- **A API não inicia:** veja os logs do deploy na Vercel. `UnknownHostException: ${PGHOST_UNPOOLED}` indica que o banco não foi conectado ao projeto.
 - **Voltar atrás:** em **Deployments**, escolha o deploy anterior e use **Instant Rollback**.
 - **Trocar de hospedagem:** o `Dockerfile` não depende da Vercel. No Render, por exemplo, basta definir as mesmas variáveis e apontar `/api` do `vercel.json` para lá.
