@@ -1,6 +1,7 @@
 import { startTransition, useState, type CSSProperties } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { logout } from '../api/session';
+import { useCart } from '../hooks/useCart';
 import { useSession } from '../hooks/useSession';
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
@@ -11,6 +12,7 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { username, setUsername, canEdit } = useSession();
+  const { count } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -31,6 +33,7 @@ export default function Navbar() {
     <>
       {[
         { to: '/catalogo', label: 'Catálogo' },
+        { to: '/carrinho', label: count ? `Carrinho (${count})` : 'Carrinho' },
         ...(canEdit ? [{ to: '/new', label: 'Novo produto' }, { to: '/senha', label: 'Trocar senha' }] : []),
         ...(username === null ? [{ to: '/entrar', label: 'Entrar' }] : []),
       ].map(({ to, label }) => (
@@ -48,7 +51,7 @@ export default function Navbar() {
             Palladium
           </Link>
 
-          <nav className="hidden sm:flex gap-8" aria-label="Principal">
+          <nav className="hidden sm:flex gap-5 md:gap-8" aria-label="Principal">
             {links}
           </nav>
 

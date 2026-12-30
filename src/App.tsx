@@ -12,6 +12,7 @@ import CatalogPage from './pages/CatalogPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import NewProductPage from './pages/NewProductPage';
 import EditProductPage from './pages/EditProductPage';
+import CartPage from './pages/CartPage';
 import LoginPage from './pages/LoginPage';
 import PasswordPage from './pages/PasswordPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -48,6 +49,7 @@ export default function App() {
               element={<ProductDetailPage />}
             />
 
+            <Route path="/carrinho" element={<CartPage />} />
             <Route path="/entrar" element={<LoginPage />} />
 
             <Route element={<RequireLogin />}>

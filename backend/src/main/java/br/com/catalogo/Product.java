@@ -3,6 +3,8 @@ package br.com.catalogo;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import org.hibernate.annotations.Formula;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.persistence.Entity;
@@ -25,7 +27,11 @@ public class Product {
     private String category;
     private String image;
     private int stock;
+    /** Média dos votos; nula enquanto ninguém votou. */
+    @Formula("(select round(avg(r.stars), 1) from ratings r where r.product_id = id)")
     private BigDecimal rating;
+    @Formula("(select count(*) from ratings r where r.product_id = id)")
+    private long ratingCount;
     private Instant createdAt = Instant.now();
 
     void apply(ProductRequest request) {
@@ -35,10 +41,6 @@ public class Product {
         category = request.category();
         image = request.image();
         stock = request.stock();
-        // a edição no front não envia a nota
-        if (request.rating() != null) {
-            rating = request.rating();
-        }
     }
 
     public Long getId() { return id; }
@@ -49,5 +51,6 @@ public class Product {
     public String getImage() { return image; }
     public int getStock() { return stock; }
     public BigDecimal getRating() { return rating; }
+    public long getRatingCount() { return ratingCount; }
     public Instant getCreatedAt() { return createdAt; }
 }
