@@ -85,6 +85,7 @@ Abra `http://localhost:5173` no navegador.
 │  │  └─ useProducts.ts
 │  ├─ pages/
 │  │  ├─ EditProductPage.tsx
+│  │  ├─ CatalogPage.tsx
 │  │  ├─ HomePage.tsx
 │  │  ├─ NewProductPage.tsx
 │  │  ├─ ProductDetailPage.tsx
@@ -123,7 +124,8 @@ Abra `http://localhost:5173` no navegador.
 
 ## 🌐 Rotas da aplicação
 
-- `/` — catálogo de produtos
+- `/` — página inicial com a vitrine
+- `/catalogo` — catálogo de produtos (aceita `?categoria=`)
 - `/new` — página de criação de novo produto
 - `/product/:id` — detalhe do produto
 - `*` — página 404

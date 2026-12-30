@@ -1,51 +1,44 @@
-import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { useEffect } from 'react';
-import ProductList from '../components/ProductList';
+import { Link } from 'react-router-dom';
+import CategoryArt from '../components/CategoryArt';
+import Storefront from '../components/Storefront';
 import { useProducts } from '../hooks/useProducts';
+import { CATEGORIES, CATEGORY_PT, categoryPath } from '../types';
 
 export default function HomePage() {
-  const { products, status, error, refetch } = useProducts();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const deleted: string | undefined = location.state?.deleted;
+  const { products, status } = useProducts();
 
-  // O aviso vive no estado da rota: ao limpar, ele some e não volta ao recarregar a página.
-  useEffect(() => {
-    if (!deleted) return;
-    const t = setTimeout(() => navigate('.', { replace: true, state: null }), 3500);
-    return () => clearTimeout(t);
-  }, [deleted, navigate]);
+  const countLabel = (category: string) => {
+    const n = products.filter((p) => p.category === category).length;
+    return n === 0 ? '' : n === 1 ? '1 produto' : `${n} produtos`;
+  };
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex items-end justify-between gap-6 mb-8">
-        <div>
-          <h1 className="page-title">Catálogo de produtos</h1>
-        </div>
-        <Link
-          to="/new"
-          className="btn btn-primary hidden sm:inline-flex flex-none"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          Adicionar produto
-        </Link>
-      </div>
+    <main>
+      <Storefront products={products} loading={status === 'loading'} />
 
-      <ProductList
-        products={products}
-        loading={status === 'loading'}
-        error={error}
-        onRetry={refetch}
-      />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24" aria-labelledby="categorias">
+        <h2 id="categorias" className="page-title mb-8">Escolha um corredor</h2>
+        <ul className="border-t-2 border-ink-800">
+          {CATEGORIES.filter((c) => c !== 'All').map((c) => (
+            <li key={c} className="aisle border-b-2 border-ink-800">
+              <Link to={categoryPath(c)} className="aisle-link group">
+                <span className="font-display font-extrabold leading-none text-[clamp(2.5rem,7vw,6rem)]">
+                  {CATEGORY_PT[c]}
+                </span>
+                <span className="ml-auto hidden sm:block font-medium">{countLabel(c)}</span>
+                <CategoryArt category={c} className="aisle-art" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      {deleted && (
-        <div role="status" className="fixed bottom-6 right-6 left-6 sm:left-auto bg-amber-500 text-ink-950 font-semibold px-5 py-3
-                        rounded-[3px] shadow-lg animate-fade-up z-50">
-          "{deleted}" foi removido
+      <section className="bg-amber-500 text-ink-950 -mb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 flex flex-wrap items-center justify-between gap-8">
+          <h2 className="page-title !text-ink-950 max-w-[14ch]">Ainda cabe mais um na prateleira</h2>
+          <Link to="/new" className="btn bg-ink-950 text-cream hover:bg-ink-800 text-lg">Adicionar produto</Link>
         </div>
-      )}
+      </section>
     </main>
   );
 }

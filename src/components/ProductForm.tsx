@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createProduct, updateProduct } from '../api/products';
-import { CATEGORIES } from '../types';
+import { CATEGORIES, CATEGORY_PT } from '../types';
 import type { ProductFormData } from '../types';
 
 type FormErrors = Partial<Record<keyof ProductFormData, string>>;
@@ -13,17 +13,6 @@ const INITIAL: ProductFormData = {
   category: '',
   image: '',
   stock: 0,
-};
-
-const CATEGORY_PT: Record<string, string> = {
-  Electronics: 'Eletrônicos',
-  Clothing: 'Roupas',
-  Books: 'Livros',
-  'Home & Garden': 'Casa & Jardim',
-  Sports: 'Esportes',
-  Beauty: 'Beleza',
-  Toys: 'Brinquedos',
-  Food: 'Alimentos',
 };
 
 function validate(data: ProductFormData): FormErrors {
@@ -294,7 +283,7 @@ export default function ProductForm({
       <div className="flex flex-col sm:flex-row gap-3 pt-2">
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/catalogo')}
           className="btn btn-outline flex-1"
         >
           Cancelar

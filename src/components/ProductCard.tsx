@@ -1,21 +1,11 @@
 import { Link } from 'react-router-dom';
+import { CATEGORY_PT } from '../types';
 import type { Product } from '../types';
 
 interface Props {
   product: Product;
   index?: number;
 }
-
-const CATEGORY_PT: Record<string, string> = {
-  Electronics: 'Eletrônicos',
-  Clothing: 'Roupas',
-  Books: 'Livros',
-  'Home & Garden': 'Casa e Jardim',
-  Sports: 'Esportes',
-  Beauty: 'Beleza',
-  Toys: 'Brinquedos',
-  Food: 'Alimentos',
-};
 
 // ─── Avaliação por estrelas ───────────────────────────────────────────────────
 

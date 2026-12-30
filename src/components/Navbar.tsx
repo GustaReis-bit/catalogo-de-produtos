@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 const navLinks = [
-  { to: '/', label: 'Catálogo' },
+  { to: '/catalogo', label: 'Catálogo' },
   { to: '/new', label: 'Novo produto' },
 ];
 
