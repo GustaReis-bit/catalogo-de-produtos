@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteProduct } from '../api/products';
+import { CATEGORY_PT } from '../types';
 import type { Product } from '../types';
 
 interface Props {
@@ -25,7 +26,7 @@ export default function ProductDetail({ product }: Props) {
 
     try {
       await deleteProduct(product.id);
-      navigate('/', { state: { deleted: product.name } });
+      navigate('/catalogo', { state: { deleted: product.name } });
     } catch {
       setDeleting(false);
       setConfirmDelete(false);
@@ -75,7 +76,7 @@ export default function ProductDetail({ product }: Props) {
           {/* Categoria + avaliação */}
           <div className="flex items-center gap-3 mb-3">
             <span className="px-2.5 py-0.5 bg-cream text-ink-950 text-sm font-medium rounded-[3px]">
-              {product.category}
+              {CATEGORY_PT[product.category] ?? product.category}
             </span>
 
             <div className="flex items-center gap-1">
@@ -158,7 +159,7 @@ export default function ProductDetail({ product }: Props) {
           {/* Ações */}
           <div className="flex flex-col sm:flex-row gap-3 mt-auto">
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/catalogo')}
               className="btn btn-outline flex-1"
             >
               Voltar ao catálogo

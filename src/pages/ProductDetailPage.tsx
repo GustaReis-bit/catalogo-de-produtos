@@ -34,7 +34,7 @@ export default function ProductDetailPage() {
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Navegação breadcrumbs */}
       <nav className="flex items-center gap-2 text-sm text-ink-300 mb-8">
-        <button onClick={() => navigate('/')} className="hover:text-cream transition-colors">
+        <button onClick={() => navigate('/catalogo')} className="hover:text-cream transition-colors">
           Catálogo
         </button>
         <span>/</span>
@@ -49,7 +49,7 @@ export default function ProductDetailPage() {
         <div className="flex flex-col items-center py-20 text-center animate-fade-in">
           <p className="text-ink-300 mb-4">{error}</p>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/catalogo')}
             className="btn btn-primary"
           >
             Voltar ao catálogo

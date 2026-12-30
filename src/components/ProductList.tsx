@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from './ProductCard';
 import SkeletonCard from './ui/SkeletonCard';
-import { CATEGORIES } from '../types';
-import type { Product, FilterState } from '../types';
+import { CATEGORIES, CATEGORY_PT } from '../types';
+import type { Product } from '../types';
 
 interface Props {
   products: Product[];
@@ -38,18 +39,6 @@ function SearchBar({ value, onChange }: { value: string; onChange: (v: string) =
     </div>
   );
 }
-
-const CATEGORY_PT: Record<string, string> = {
-  All: 'Todos',
-  Electronics: 'Eletrônicos',
-  Clothing: 'Roupas',
-  Books: 'Livros',
-  'Home & Garden': 'Casa & Jardim',
-  Sports: 'Esportes',
-  Beauty: 'Beleza',
-  Toys: 'Brinquedos',
-  Food: 'Alimentos',
-};
 
 function CategoryFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -111,26 +100,29 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
 }
 
 export default function ProductList({ products, loading, error, onRetry }: Props) {
-  const [filters, setFilters] = useState<FilterState>({ search: '', category: '' });
+  const [search, setSearch] = useState('');
+  // A categoria fica no endereço para poder ser compartilhada e aberta pela página inicial.
+  const [params, setParams] = useSearchParams();
+  const category = params.get('categoria') ?? '';
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
       const matchesSearch =
-        !filters.search ||
-        p.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        p.description.toLowerCase().includes(filters.search.toLowerCase());
-      const matchesCategory = !filters.category || p.category === filters.category;
+        !search ||
+        p.name.toLowerCase().includes(search.toLowerCase()) ||
+        p.description.toLowerCase().includes(search.toLowerCase());
+      const matchesCategory = !category || p.category === category;
       return matchesSearch && matchesCategory;
     });
-  }, [products, filters]);
+  }, [products, search, category]);
 
-  const hasFilters = !!(filters.search || filters.category);
+  const hasFilters = !!(search || category);
 
   return (
     <section>
       <div className="mb-6 space-y-3">
-        <SearchBar value={filters.search} onChange={(search) => setFilters((f) => ({ ...f, search }))} />
-        <CategoryFilter value={filters.category} onChange={(category) => setFilters((f) => ({ ...f, category }))} />
+        <SearchBar value={search} onChange={setSearch} />
+        <CategoryFilter value={category} onChange={(c) => setParams(c ? { categoria: c } : {}, { replace: true })} />
       </div>
 
       {!loading && !error && products.length > 0 && (

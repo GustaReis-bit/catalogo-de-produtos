@@ -28,7 +28,7 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 **Etapas, um PR para cada**
 - [x] **Base visual:** fontes, botões, campos, menu e rodapé novos
-- [ ] **Página inicial:** porta da loja que sobe, luzes que acendem sobre os produtos em destaque nas prateleiras e seções que aparecem ao rolar
+- [x] **Página inicial:** porta da loja que sobe, luzes que acendem sobre os produtos em destaque nas prateleiras e seções que aparecem ao rolar
 - [ ] **Catálogo:** cartões com efeito ao passar o mouse e filtros que reorganizam a lista com movimento
 - [ ] **Página do produto:** a imagem do cartão se expande até virar a página, com produtos relacionados
 - [ ] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro

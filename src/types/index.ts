@@ -25,11 +25,6 @@ export interface ApiError {
 
 export type LoadingState = 'idle' | 'loading' | 'success' | 'error';
 
-export interface FilterState {
-  search: string;
-  category: string;
-}
-
 // ─── Constantes ───────────────────────────────────────────────────────────────
 export const CATEGORIES = [
   'All',
@@ -44,3 +39,19 @@ export const CATEGORIES = [
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
+
+export const CATEGORY_PT: Record<string, string> = {
+  All: 'Todos',
+  Electronics: 'Eletrônicos',
+  Clothing: 'Roupas',
+  Books: 'Livros',
+  'Home & Garden': 'Casa & Jardim',
+  Sports: 'Esportes',
+  Beauty: 'Beleza',
+  Toys: 'Brinquedos',
+  Food: 'Alimentos',
+};
+
+/** Endereço do catálogo já filtrado por uma categoria */
+export const categoryPath = (category: string) =>
+  `/catalogo?categoria=${encodeURIComponent(category)}`;

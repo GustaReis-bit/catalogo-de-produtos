@@ -10,7 +10,7 @@ export default function NewProductPage() {
     <main className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
       {/* Navegação breadcrumbs */}
       <nav className="flex items-center gap-2 text-sm text-ink-300 mb-8">
-        <button onClick={() => navigate('/')} className="hover:text-cream transition-colors">
+        <button onClick={() => navigate('/catalogo')} className="hover:text-cream transition-colors">
           Catálogo
         </button>
         <span>/</span>
