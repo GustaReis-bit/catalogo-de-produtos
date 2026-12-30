@@ -1,11 +1,5 @@
 import api from './products';
 
-/** Endereço completo da foto: as enviadas pelo site vêm da API como "/api/images/...". */
-export const imageSrc = (image: string) =>
-  image.startsWith('/api/images/')
-    ? new URL(image, new URL(api.defaults.baseURL!, window.location.origin)).href
-    : image;
-
 const MAX_SIDE = 1600;
 
 /** Reduz a foto antes do envio. Refazer o arquivo também remove dados como o local onde ela foi tirada. */

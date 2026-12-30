@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import CategoryArt from './CategoryArt';
-import { imageSrc } from '../api/images';
 
 interface Props {
   image?: string;
@@ -16,7 +15,7 @@ export default function ProductImage({ image, category, alt, className = '', art
   const [failedImage, setFailedImage] = useState<string>();
 
   return image && image !== failedImage ? (
-    <img src={imageSrc(image)} alt={alt} loading="lazy" className={className} onError={() => setFailedImage(image)} />
+    <img src={image} alt={alt} loading="lazy" className={className} onError={() => setFailedImage(image)} />
   ) : (
     <CategoryArt category={category} className={artClassName} />
   );

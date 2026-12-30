@@ -78,11 +78,12 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 ## v1.0: No ar
 
-- [ ] Escolher a hospedagem da API e do PostgreSQL
-- [ ] Senhas e endereços em variáveis de ambiente
-- [ ] Encaminhar `/api` da Vercel para a API, para o cookie de login funcionar, e marcar o cookie como `Secure`
-- [ ] Limitar tentativas de login
-- [ ] Definir `VITE_API_URL=/api` na Vercel e remover a MockAPI do código
+- [x] Escolher a hospedagem da API e do PostgreSQL: Vercel e Neon
+- [x] Senhas e endereços em variáveis de ambiente
+- [x] Encaminhar `/api` da Vercel para a API, para o cookie de login funcionar, e marcar o cookie como `Secure`
+- [x] Limitar tentativas de login
+- [x] Remover a MockAPI do código
+- [ ] Criar o banco e publicar, seguindo o `HOSPEDAGEM.md`
 
 **Pronto quando:** o site publicado usar a API própria.
 **Depende de:** v0.4 e v0.5, porque sem login qualquer pessoa poderia apagar produtos.

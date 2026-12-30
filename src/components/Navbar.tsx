@@ -1,6 +1,5 @@
 import { startTransition, useState, type CSSProperties } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { hasBackend } from '../api/products';
 import { logout } from '../api/session';
 import { useSession } from '../hooks/useSession';
 
@@ -33,7 +32,7 @@ export default function Navbar() {
       {[
         { to: '/catalogo', label: 'Catálogo' },
         ...(canEdit ? [{ to: '/new', label: 'Novo produto' }] : []),
-        ...(hasBackend && username === null ? [{ to: '/entrar', label: 'Entrar' }] : []),
+        ...(username === null ? [{ to: '/entrar', label: 'Entrar' }] : []),
       ].map(({ to, label }) => (
         <NavLink key={to} to={to} end className={linkCls} onClick={() => setMenuOpen(false)}>{label}</NavLink>
       ))}

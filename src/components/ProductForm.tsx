@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import CategoryArt from './CategoryArt';
 import ProductCard from './ProductCard';
 import { shrinkPhoto, uploadImage } from '../api/images';
-import { createProduct, hasBackend, updateProduct } from '../api/products';
+import { createProduct, updateProduct } from '../api/products';
 import { isUnauthorized } from '../api/session';
 import { rememberPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORIES, CATEGORY_PT } from '../types';
@@ -192,20 +192,18 @@ export default function ProductForm({ product }: { product?: Product }) {
           <p id="category-msg" className="mt-1 text-red-300">{errors.category}</p>
         </fieldset>
 
-        {hasBackend && (
-          <div>
-            <span className="block font-medium text-ink-200 mb-1.5">Foto (opcional)</span>
-            {/* O campo de arquivo cobre a área toda: clicar e arrastar funcionam sem código extra. */}
-            <div className="photo-drop">
-              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto do computador"
-                onChange={handlePhoto} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-              <span className="font-semibold">
-                {isPhotoFile(form.image) ? 'Trocar a foto' : 'Escolha uma foto ou arraste até aqui'}
-              </span>
-              <span className="text-ink-300">JPG, PNG ou WebP</span>
-            </div>
+        <div>
+          <span className="block font-medium text-ink-200 mb-1.5">Foto (opcional)</span>
+          {/* O campo de arquivo cobre a área toda: clicar e arrastar funcionam sem código extra. */}
+          <div className="photo-drop">
+            <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto do computador"
+              onChange={handlePhoto} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <span className="font-semibold">
+              {isPhotoFile(form.image) ? 'Trocar a foto' : 'Escolha uma foto ou arraste até aqui'}
+            </span>
+            <span className="text-ink-300">JPG, PNG ou WebP</span>
           </div>
-        )}
+        </div>
 
         {isPhotoFile(form.image) ? (
           <div>
@@ -213,7 +211,7 @@ export default function ProductForm({ product }: { product?: Product }) {
             <p role="alert" className="mt-1 text-red-300">{errors.image}</p>
           </div>
         ) : (
-          <Field label={hasBackend ? 'Ou cole o endereço de uma foto' : 'Endereço da foto (opcional)'} name="image"
+          <Field label="Ou cole o endereço de uma foto" name="image"
             error={errors.image} hint="Sem foto, ou se ela não abrir, aparece o desenho da categoria.">
             <input type="url" maxLength={2048} placeholder="https://exemplo.com/foto.jpg" {...field('image')} />
           </Field>

@@ -144,13 +144,6 @@ Abra `http://localhost:5173` no navegador.
 
 ## ℹ️ Observações
 
-- Em desenvolvimento, o front usa a API de `backend/` (`.env.development` + proxy do Vite).
-- Em produção, usa a MockAPI enquanto a variável `VITE_API_URL` não for definida na hospedagem.
+- O front chama sempre `/api`. Em desenvolvimento, o proxy do Vite leva à API local; no site publicado, o `vercel.json`.
+- Para publicar, veja o [HOSPEDAGEM.md](HOSPEDAGEM.md).
 - As fotos enviadas são reduzidas no navegador e guardadas no PostgreSQL. As que nenhum produto usa são apagadas depois de uma hora, no envio seguinte.
-
----
-
-## 💡 Melhorias futuras
-
-- Hospedagem do backend
-
