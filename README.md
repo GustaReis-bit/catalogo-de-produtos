@@ -38,6 +38,12 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
+Para encher a loja com produtos de exemplo, com a API rodando:
+
+```bash
+docker compose exec -T postgres psql -U catalogo < exemplos.sql
+```
+
 Se a compilação falhar por falta de compilador, o `java` padrão é só um JRE. Aponte para o JDK antes de rodar, por exemplo: `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`.
 
 **Frontend**, em outro terminal:

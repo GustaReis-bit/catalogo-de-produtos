@@ -33,7 +33,7 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 - [x] **Página do produto:** a imagem do cartão se expande até virar a página, com produtos relacionados
 - [x] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro
 - [ ] **Acabamento:** telas de carregamento, lista vazia, erro e página 404
-- [ ] Produtos de exemplo, com boas fotos, para a demonstração
+- [x] Produtos de exemplo, com boas fotos, para a demonstração
 
 **Cuidados em todas as etapas**
 - Funcionar bem no celular.
