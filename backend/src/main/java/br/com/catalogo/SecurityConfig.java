@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -15,6 +16,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 import jakarta.servlet.DispatcherType;
@@ -23,7 +25,8 @@ import jakarta.servlet.DispatcherType;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, JdbcTemplate jdbc) throws Exception {
+        LoginAttempts attempts = new LoginAttempts(jdbc);
         return http
                 .authorizeHttpRequests(auth -> auth
                         // Sem isto, um erro 404 ou 400 viraria 401 ao passar pela página interna de erro.
@@ -32,7 +35,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .formLogin(login -> login
                         .loginProcessingUrl("/api/login")
-                        .successHandler((request, response, user) -> response.setStatus(204))
+                        .successHandler((request, response, user) -> {
+                            attempts.clear(request);
+                            response.setStatus(204);
+                        })
                         .failureHandler((request, response, error) -> response.setStatus(401)))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
@@ -42,6 +48,7 @@ public class SecurityConfig {
                 .requestCache(cache -> cache.disable())
                 // Token contra pedidos forjados por outros sites; o axios lê o cookie e devolve no cabeçalho.
                 .csrf(csrf -> csrf.spa())
+                .addFilterBefore(attempts, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 

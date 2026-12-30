@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { isAxiosError } from 'axios';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { isUnauthorized, login } from '../api/session';
 import { useSession } from '../hooks/useSession';
@@ -27,7 +28,8 @@ export default function LoginPage() {
       // Tempo de a porta subir. Não usa animationend, que não dispara com a aba fora de vista.
       setTimeout(() => navigate(from, { replace: true }), 1000);
     } catch (err) {
-      setError(isUnauthorized(err) ? 'Usuário ou senha não conferem.' : 'Não foi possível entrar. Confira a conexão e tente de novo.');
+      setError(isAxiosError(err) && err.response?.status === 429 ? 'Muitas tentativas. Espere 15 minutos e tente de novo.'
+        : isUnauthorized(err) ? 'Usuário ou senha não conferem.' : 'Não foi possível entrar. Confira a conexão e tente de novo.');
       setSending(false);
     }
   };
