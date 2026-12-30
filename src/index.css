@@ -124,6 +124,24 @@
     }
   }
 
+  /* Formulário: escolha de categoria e prévia sob a luz */
+  .category-option {
+    @apply flex flex-col items-center gap-1 p-3 rounded-[3px] bg-ink-900/60 font-medium text-center cursor-pointer
+           transition-colors hover:bg-ink-800 has-[:checked]:bg-amber-500 has-[:checked]:text-ink-950
+           has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber-400;
+  }
+  .category-option svg { transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); }
+  .category-option:has(:checked) svg { @apply bg-ink-950 rounded-full p-1.5; transform: scale(1.12) rotate(-6deg); }
+  .card-preview { @apply relative px-6 pt-10; }
+  .card-preview::before {
+    content: '';
+    @apply absolute inset-0 opacity-75;
+    background: linear-gradient(rgb(251 191 36 / 0.53), rgb(251 191 36 / 0.04) 95%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  }
+  .card-preview .product-card { @apply relative bg-ink-900; }
+  .card-preview .price-tag { animation: swing 0.9s ease-out; }
+
   /* Página do produto */
   .product-stage { @apply relative border-b-[14px] border-ink-700; box-shadow: 0 12px 0 -2px #15110e; }
   .product-info > * { animation: fadeUp 0.5s calc(0.15s + var(--i, 0) * 70ms) ease-out backwards; }

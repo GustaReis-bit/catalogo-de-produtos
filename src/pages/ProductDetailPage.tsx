@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import ProductDetail from '../components/ProductDetail';
+import ProductNotFound from '../components/ProductNotFound';
 import { useProduct, useProducts } from '../hooks/useProducts';
 import type { Product } from '../types';
 
@@ -61,13 +62,7 @@ function ProductView({ id }: { id: string }) {
 
       {status === 'loading' && <DetailSkeleton />}
 
-      {status === 'error' && (
-        <div className="flex flex-col items-center py-20 text-center animate-fade-in">
-          <h1 className="page-title mb-3">Não achamos este produto</h1>
-          <p className="text-ink-200 text-lg mb-8">Ele pode ter sido excluído, ou a conexão falhou.</p>
-          <Link to="/catalogo" className="btn btn-primary">Voltar ao catálogo</Link>
-        </div>
-      )}
+      {status === 'error' && <ProductNotFound />}
 
       {status === 'success' && product && (
         <>

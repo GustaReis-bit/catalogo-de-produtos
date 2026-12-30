@@ -85,7 +85,8 @@ export default function ProductCard({ product }: Props) {
           )}
         </div>
 
-        <span className="price-tag">
+        {/* A key refaz a etiqueta quando o preço muda, e ela balança na prévia do formulário. */}
+        <span key={product.price} className="price-tag">
           {Number(product.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
         </span>
       </div>
@@ -97,7 +98,9 @@ export default function ProductCard({ product }: Props) {
         <p className="text-ink-300 text-[15px] leading-relaxed line-clamp-2 min-h-[3.25em] mb-3">
           {product.description}
         </p>
-        <StarRating rating={product.rating || 4.0} />
+        {product.rating
+          ? <StarRating rating={product.rating} />
+          : <p className="text-ink-300 text-sm">Ainda sem avaliações</p>}
       </div>
     </Link>
   );

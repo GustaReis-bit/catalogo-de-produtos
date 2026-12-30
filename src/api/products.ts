@@ -32,7 +32,6 @@ export const createProduct = async (
 ): Promise<Product> => {
   const payload = {
     ...product,
-    rating: parseFloat((Math.random() * 2 + 3).toFixed(1)),
     createdAt: new Date().toISOString(),
   };
 
