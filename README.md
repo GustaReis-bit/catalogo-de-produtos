@@ -10,7 +10,7 @@ Uma aplicação web de catálogo de produtos desenvolvida com React, TypeScript 
 - Busca por produtos e filtro por categorias
 - Página de detalhes com informações, estoque e ação de exclusão
 - Formulário de cadastro validado para novos produtos
-- Integração com API fictícia usando Axios
+- Integração com API REST em Spring Boot usando Axios
 - Layout adaptado para desktop e mobile
 
 ---
@@ -24,10 +24,23 @@ Uma aplicação web de catálogo de produtos desenvolvida com React, TypeScript 
 - Axios
 - Tailwind CSS
 - ESLint
+- Java 21 + Spring Boot (API em `backend/`)
+- PostgreSQL + Flyway
 
 ---
 
 ## ⚙️ Instalação
+
+**Backend** (precisa do JDK 21 ou superior e do Docker rodando). O PostgreSQL sobe sozinho junto com a API:
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+Se a compilação falhar por falta de compilador, o `java` padrão é só um JRE. Aponte para o JDK antes de rodar, por exemplo: `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`.
+
+**Frontend**, em outro terminal:
 
 ```bash
 npm install
@@ -46,6 +59,7 @@ Abra `http://localhost:5173` no navegador.
 | `npm run build` | Gera a build de produção |
 | `npm run preview` | Pré-visualiza a build de produção |
 | `npm run lint` | Executa o ESLint no projeto |
+| `./mvnw test` (em `backend/`) | Testa a API com um PostgreSQL temporário |
 
 ---
 
@@ -53,6 +67,7 @@ Abra `http://localhost:5173` no navegador.
 
 ```text
 .
+├─ backend/          # API Spring Boot + PostgreSQL
 ├─ public/
 ├─ src/
 │  ├─ api/
@@ -117,8 +132,8 @@ Abra `http://localhost:5173` no navegador.
 
 ## ℹ️ Observações
 
-- O projeto usa um endpoint MockAPI público em `src/api/products.ts`.
-- Para usar seu próprio backend, atualize a constante `BASE_URL`.
+- Em desenvolvimento, o front usa a API de `backend/` (`.env.development` + proxy do Vite).
+- Em produção, usa a MockAPI enquanto a variável `VITE_API_URL` não for definida na hospedagem.
 - O cadastro de produto gera nota fictícia e timestamp automaticamente.
 
 ---
@@ -129,5 +144,5 @@ Abra `http://localhost:5173` no navegador.
 - Paginação e ordenação
 - Filtro avançado por faixa de preço e estoque
 - Upload real de imagem
-- Integração com backend real
+- Hospedagem do backend
 

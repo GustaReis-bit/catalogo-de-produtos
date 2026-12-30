@@ -1,8 +1,10 @@
 import axios from 'axios';
 import type { Product, ProductFormData } from '../types';
 
-// ─── URL base do MockAPI ──────────────────────────────────────────────────────
-const BASE_URL = 'https://69fe52738c70b15fa3ca6976.mockapi.io/api/v1';
+// ─── URL base da API ──────────────────────────────────────────────────────────
+// Em desenvolvimento vem do .env.development; em produção segue na MockAPI até o backend ser hospedado.
+const BASE_URL =
+  import.meta.env.VITE_API_URL ?? 'https://69fe52738c70b15fa3ca6976.mockapi.io/api/v1';
 
 const api = axios.create({
   baseURL: BASE_URL,
