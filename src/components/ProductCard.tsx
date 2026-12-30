@@ -1,10 +1,11 @@
+import type { PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
+import ProductImage from './ProductImage';
 import { CATEGORY_PT } from '../types';
 import type { Product } from '../types';
 
 interface Props {
   product: Product;
-  index?: number;
 }
 
 // ─── Avaliação por estrelas ───────────────────────────────────────────────────
@@ -36,81 +37,60 @@ function StarRating({ rating }: { rating: number }) {
 
 // ─── Cartão de produto ─────────────────────────────────────────────────────────
 
-export default function ProductCard({ product, index = 0 }: Props) {
-  const staggerClass = `stagger-${Math.min(index + 1, 8)}`;
+/** Posição do mouse no cartão, de 0 a 1; o CSS usa para inclinar e mover a luz. */
+function followPointer(e: PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse') return;
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--x', String((e.clientX - box.left) / box.width));
+  e.currentTarget.style.setProperty('--y', String((e.clientY - box.top) / box.height));
+}
+
+export default function ProductCard({ product }: Props) {
   const isLowStock = product.stock > 0 && product.stock <= 5;
 
   return (
-    <Link
-      to={`/product/${product.id}`}
-      className={`group block bg-ink-900/50 border border-ink-800 rounded-[3px] overflow-hidden
-                  hover:border-amber-500 hover:shadow-lg hover:-translate-y-0.5
-                  transition-all duration-200 animate-fade-up ${staggerClass}`}
-    >
-      {/* Imagem */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-ink-900">
-        <img
-          src={
-            product.image ||
-            `https://picsum.photos/seed/${product.id}/400/300`
-          }
-          alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          loading="lazy"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src =
-              `https://picsum.photos/seed/${product.id}/400/300`;
-          }}
-        />
+    <Link to={`/product/${product.id}`} className="product-card group" onPointerMove={followPointer}>
+      <div className="relative">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-t-[3px] bg-ink-900">
+          <ProductImage
+            image={product.image}
+            category={product.category}
+            alt=""
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            artClassName="w-full h-full p-6"
+          />
+          <div className="product-card-light" />
 
-        {/* Badge de categoria */}
-        <span
-          className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-cream text-ink-950 text-sm font-medium rounded-[3px]"
-        >
-          {CATEGORY_PT[product.category] || product.category}
-        </span>
+          {product.stock === 0 && (
+            <div className="absolute inset-0 bg-ink-950/60 flex items-center justify-center">
+              <span className="bg-cream text-ink-950 font-semibold px-3 py-1">Sem estoque</span>
+            </div>
+          )}
 
-        {/* Sem estoque */}
-        {product.stock === 0 && (
-          <div className="absolute inset-0 bg-ink-950/60 flex items-center justify-center">
-            <span className="bg-cream text-ink-950 text-sm font-semibold px-3 py-1">
-              Sem Estoque
-            </span>
-          </div>
-        )}
-
-        {/* Estoque baixo */}
-        {isLowStock && (
-          <span
-            className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-amber-500 text-ink-950 text-sm font-semibold rounded-[3px]"
-          >
-            Restam {product.stock}
+          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-cream text-ink-950 text-sm font-medium rounded-[3px]">
+            {CATEGORY_PT[product.category] || product.category}
           </span>
-        )}
+
+          {isLowStock && (
+            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-amber-500 text-ink-950 text-sm font-semibold rounded-[3px]">
+              Restam {product.stock}
+            </span>
+          )}
+        </div>
+
+        <span className="price-tag">
+          {Number(product.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+        </span>
       </div>
 
-      {/* Conteúdo */}
-      <div className="p-4">
-        <h3
-          className="font-display font-bold text-cream text-2xl leading-tight mb-1 group-hover:text-amber-400 transition-colors line-clamp-1"
-        >
+      <div className="p-4 pt-8">
+        <h3 className="font-display font-bold text-2xl leading-tight mb-1 group-hover:text-amber-400 transition-colors line-clamp-1">
           {product.name}
         </h3>
-
-        <p className="text-ink-300 text-sm leading-relaxed line-clamp-2 mb-3">
+        <p className="text-ink-300 text-[15px] leading-relaxed line-clamp-2 min-h-[3.25em] mb-3">
           {product.description}
         </p>
-
-        <div className="flex items-center justify-between">
-          <StarRating rating={product.rating || 4.0} />
-
-          <span className="font-display font-bold text-cream text-2xl">
-            {Number(product.price).toLocaleString('pt-BR', {
-              style: 'currency',
-              currency: 'BRL',
-            })}
-          </span>
-        </div>
+        <StarRating rating={product.rating || 4.0} />
       </div>
     </Link>
   );

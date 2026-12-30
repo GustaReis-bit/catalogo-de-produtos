@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import CategoryArt from './CategoryArt';
+import ProductImage from './ProductImage';
 import { CATEGORIES, CATEGORY_PT, categoryPath } from '../types';
 import type { Product } from '../types';
 
@@ -20,19 +20,14 @@ interface ShelfItemProps {
 }
 
 function ShelfItem({ to, label, price, image, category, index }: ShelfItemProps) {
-  const [imageFailed, setImageFailed] = useState(false);
   const priceLabel =
     price === undefined ? '' : Number(price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
   return (
     <Link to={to} aria-label={priceLabel ? `${label}, ${priceLabel}` : label}
       className="shelf-item" style={{ '--i': index } as CSSProperties}>
-      {image && !imageFailed ? (
-        <img src={image} alt="" onError={() => setImageFailed(true)}
-          className="shelf-object object-cover rounded-t-[3px]" />
-      ) : (
-        <CategoryArt category={category} className="shelf-object" />
-      )}
+      <ProductImage image={image} category={category} alt=""
+        className="shelf-object object-cover rounded-t-[3px]" artClassName="shelf-object" />
       <span className="shelf-tag">
         {/* No celular só cabe o preço */}
         <span className={priceLabel ? 'hidden sm:line-clamp-2' : 'block'}>{label}</span>
