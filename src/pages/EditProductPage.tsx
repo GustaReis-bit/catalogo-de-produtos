@@ -1,62 +1,21 @@
 import { useParams } from 'react-router-dom';
 import ProductForm from '../components/ProductForm';
-import { useProducts } from '../hooks/useProducts';
+import ProductNotFound from '../components/ProductNotFound';
+import { useProduct } from '../hooks/useProducts';
 
-export default function EditProductPage() {
-  const { id } = useParams();
-
-  const {
-    products,
-    status,
-    error,
-  } = useProducts();
-
-  if (status === 'loading') {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        Carregando produto...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        Erro ao carregar produto.
-      </div>
-    );
-  }
-
-  const product = products.find(
-    (p) => String(p.id) === String(id)
-  );
-
-  if (!product) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        Produto não encontrado.
-      </div>
-    );
-  }
+function EditView({ id }: { id: string }) {
+  const { product, status } = useProduct(id);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="page-title mb-8">
-        Editar Produto
-      </h1>
-
-      <ProductForm
-        initialData={{
-          name: product.name,
-          description: product.description,
-          price: product.price,
-          category: product.category,
-          image: product.image,
-          stock: product.stock,
-        }}
-        productId={String(product.id)}
-        isEditing
-      />
-    </div>
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {status === 'error' ? <ProductNotFound /> : <h1 className="page-title mb-10">Editar produto</h1>}
+      {status === 'loading' && <div className="h-[32rem] shimmer-bg rounded-[3px]" aria-label="Carregando produto" />}
+      {status === 'success' && product && <ProductForm product={product} />}
+    </main>
   );
+}
+
+export default function EditProductPage() {
+  const { id = '' } = useParams();
+  return <EditView key={id} id={id} />;
 }

@@ -8,7 +8,8 @@ export interface Product {
   category: string;
   image: string;
   stock: number;
-  rating: number;
+  /** Vazia em produtos novos: ainda não existe tela de avaliação */
+  rating: number | null;
   createdAt: string;
 }
 

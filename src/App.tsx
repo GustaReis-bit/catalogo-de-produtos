@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 're
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import Notice from './components/Notice';
 
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
@@ -11,14 +12,14 @@ import NewProductPage from './pages/NewProductPage';
 import EditProductPage from './pages/EditProductPage';
 import NotFoundPage from './pages/NotFoundPage';
 
-/** Abre cada página no topo; ao voltar no navegador, mantém a posição. */
+/** Abre cada página no topo; ao voltar no navegador ou só trocar o estado da rota, mantém a posição. */
 function ScrollToTop() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
 
   // Antes de pintar: a animação da foto mede a posição já no topo da página.
   useLayoutEffect(() => {
-    if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+    if (navigationType === 'PUSH') window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, navigationType]);
 
   return null;
@@ -60,6 +61,7 @@ export default function App() {
         </div>
 
         <Footer />
+        <Notice />
       </div>
     </BrowserRouter>
   );

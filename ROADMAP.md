@@ -31,7 +31,7 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 - [x] **Página inicial:** porta da loja que sobe, luzes que acendem sobre os produtos em destaque nas prateleiras e seções que aparecem ao rolar
 - [x] **Catálogo:** cartões com efeito ao passar o mouse e filtros que reorganizam a lista com movimento
 - [x] **Página do produto:** a imagem do cartão se expande até virar a página, com produtos relacionados
-- [ ] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro
+- [x] **Cadastro e edição:** formulário com prévia do cartão ao vivo e avisos de sucesso e erro
 - [ ] **Acabamento:** telas de carregamento, lista vazia, erro e página 404
 - [ ] Produtos de exemplo, com boas fotos, para a demonstração
 
