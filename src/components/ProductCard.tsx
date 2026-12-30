@@ -1,6 +1,7 @@
 import type { PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage';
+import { rememberPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORY_PT } from '../types';
 import type { Product } from '../types';
 
@@ -49,9 +50,15 @@ export default function ProductCard({ product }: Props) {
   const isLowStock = product.stock > 0 && product.stock <= 5;
 
   return (
-    <Link to={`/product/${product.id}`} className="product-card group" onPointerMove={followPointer}>
+    <Link
+      to={`/product/${product.id}`}
+      state={{ product }}
+      className="product-card group"
+      onPointerMove={followPointer}
+      onClick={(e) => rememberPhoto(product.id, e.currentTarget.querySelector('[data-photo]'))}
+    >
       <div className="relative">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-t-[3px] bg-ink-900">
+        <div data-photo className="relative aspect-[4/3] overflow-hidden rounded-t-[3px] bg-ink-900">
           <ProductImage
             image={product.image}
             category={product.category}

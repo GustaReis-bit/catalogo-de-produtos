@@ -41,36 +41,26 @@ export function useProducts() {
 
 // ─── Hook de produto único ────────────────────────────────────────────────────
 
-export function useProduct(id: string) {
-  const [product, setProduct] = useState<Product | null>(null);
-  const [status, setStatus] = useState<LoadingState>('idle');
-  const [error, setError] = useState<string | null>(null);
+/** Com `initial` (vindo do cartão clicado), mostra na hora e atualiza por trás. */
+export function useProduct(id: string, initial?: Product) {
+  const [product, setProduct] = useState<Product | null>(initial ?? null);
+  const [status, setStatus] = useState<LoadingState>(initial ? 'success' : 'loading');
 
   useEffect(() => {
-    if (!id) return;
     let cancelled = false;
 
-    const load = async () => {
-      setStatus('loading');
-      setError(null);
-      try {
-        const data = await fetchProductById(id);
-        if (!cancelled) {
-          setProduct(data);
-          setStatus('success');
-        }
-      } catch (err: unknown) {
-        if (!cancelled) {
-          const message = err instanceof Error ? err.message : 'Failed to load product';
-          setError(message);
-          setStatus('error');
-        }
-      }
-    };
+    fetchProductById(id)
+      .then((data) => {
+        if (cancelled) return;
+        setProduct(data);
+        setStatus('success');
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
 
-    load();
     return () => { cancelled = true; };
   }, [id]);
 
-  return { product, status, error };
+  return { product, status };
 }

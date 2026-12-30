@@ -23,7 +23,7 @@ export interface ApiError {
 
 // ─── Tipos de estado de UI ───────────────────────────────────────────────────
 
-export type LoadingState = 'idle' | 'loading' | 'success' | 'error';
+export type LoadingState = 'loading' | 'success' | 'error';
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 export const CATEGORIES = [

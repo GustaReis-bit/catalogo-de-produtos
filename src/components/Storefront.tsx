@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage';
+import { rememberPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORIES, CATEGORY_PT, categoryPath } from '../types';
 import type { Product } from '../types';
 
@@ -11,22 +12,25 @@ const MAX_WAIT_MS = 3000;
 let shopOpened = false;
 
 interface ShelfItemProps {
-  to: string;
-  label: string;
-  price?: number;
-  image?: string;
+  product?: Product;
   category: string;
   index: number;
 }
 
-function ShelfItem({ to, label, price, image, category, index }: ShelfItemProps) {
+/** Produto na prateleira ou, sem produto, a própria categoria */
+function ShelfItem({ product, category, index }: ShelfItemProps) {
+  const label = product?.name ?? CATEGORY_PT[category];
   const priceLabel =
-    price === undefined ? '' : Number(price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    product ? Number(product.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
 
   return (
-    <Link to={to} aria-label={priceLabel ? `${label}, ${priceLabel}` : label}
+    <Link
+      to={product ? `/product/${product.id}` : categoryPath(category)}
+      state={product && { product }}
+      onClick={(e) => product && rememberPhoto(product.id, e.currentTarget.querySelector('.shelf-object'))}
+      aria-label={priceLabel ? `${label}, ${priceLabel}` : label}
       className="shelf-item" style={{ '--i': index } as CSSProperties}>
-      <ProductImage image={image} category={category} alt=""
+      <ProductImage image={product?.image} category={category} alt=""
         className="shelf-object object-cover rounded-t-[3px]" artClassName="shelf-object" />
       <span className="shelf-tag">
         {/* No celular só cabe o preço */}
@@ -77,11 +81,10 @@ export default function Storefront({ products, loading }: Props) {
 
         <div className="grid grid-cols-4 gap-y-12 pb-12">
           {newest.map((p, i) => (
-            <ShelfItem key={p.id} to={`/product/${p.id}`} label={p.name} price={p.price}
-              image={p.image} category={p.category} index={i} />
+            <ShelfItem key={p.id} product={p} category={p.category} index={i} />
           ))}
           {fillers.map((c, i) => (
-            <ShelfItem key={c} to={categoryPath(c)} label={CATEGORY_PT[c]} category={c} index={newest.length + i} />
+            <ShelfItem key={c} category={c} index={newest.length + i} />
           ))}
         </div>
       </div>
