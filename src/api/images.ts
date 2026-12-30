@@ -6,9 +6,6 @@ export const imageSrc = (image: string) =>
     ? new URL(image, new URL(api.defaults.baseURL!, window.location.origin)).href
     : image;
 
-/** A MockAPI, usada em produção enquanto o backend não é hospedado, não recebe arquivos. */
-export const canUpload = !!import.meta.env.VITE_API_URL;
-
 const MAX_SIDE = 1600;
 
 /** Reduz a foto antes do envio. Refazer o arquivo também remove dados como o local onde ela foi tirada. */

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import EmptyShelf from './EmptyShelf';
 import ProductCard from './ProductCard';
 import SkeletonCard from './ui/SkeletonCard';
+import { useSession } from '../hooks/useSession';
 import { useReorderAnimation } from '../hooks/useReorderAnimation';
 import { CATEGORIES, CATEGORY_PT } from '../types';
 import type { Product } from '../types';
@@ -80,6 +81,7 @@ export default function ProductList({ products, loading, error, onRetry }: Props
     });
   }, [products, search, category]);
 
+  const { canEdit } = useSession();
   const hasFilters = !!(search || category);
 
   const gridRef = useRef<HTMLUListElement>(null);
@@ -119,8 +121,8 @@ export default function ProductList({ products, loading, error, onRetry }: Props
           </button>
         </EmptyShelf>
       ) : (
-        <EmptyShelf title="As prateleiras estão vazias" text="Cadastre o primeiro produto para abrir a loja.">
-          <Link to="/new" className="btn btn-primary">Adicionar produto</Link>
+        <EmptyShelf title="As prateleiras estão vazias" text={canEdit ? 'Cadastre o primeiro produto para abrir a loja.' : 'Volte em breve para ver as novidades.'}>
+          {canEdit && <Link to="/new" className="btn btn-primary">Adicionar produto</Link>}
         </EmptyShelf>
       ))}
 

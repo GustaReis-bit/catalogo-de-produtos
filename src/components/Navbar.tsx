@@ -1,10 +1,8 @@
-import { useState, type CSSProperties } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-
-const navLinks = [
-  { to: '/catalogo', label: 'Catálogo' },
-  { to: '/new', label: 'Novo produto' },
-];
+import { startTransition, useState, type CSSProperties } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { hasBackend } from '../api/products';
+import { logout } from '../api/session';
+import { useSession } from '../hooks/useSession';
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
   `flex items-center min-h-[44px] font-medium underline-offset-8 decoration-2 decoration-amber-500 ${
@@ -13,6 +11,35 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { username, setUsername, canEdit } = useSession();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    try {
+      await logout();
+      // O roteador troca de página em uma transição. Na mesma transição, uma tela protegida não chega a pedir login.
+      startTransition(() => {
+        navigate('/', { state: { notice: 'Você saiu' } });
+        setUsername(null);
+      });
+    } catch {
+      navigate('.', { state: { notice: 'Não foi possível sair. Tente de novo.' } });
+    }
+  };
+
+  const links = (
+    <>
+      {[
+        { to: '/catalogo', label: 'Catálogo' },
+        ...(canEdit ? [{ to: '/new', label: 'Novo produto' }] : []),
+        ...(hasBackend && username === null ? [{ to: '/entrar', label: 'Entrar' }] : []),
+      ].map(({ to, label }) => (
+        <NavLink key={to} to={to} end className={linkCls} onClick={() => setMenuOpen(false)}>{label}</NavLink>
+      ))}
+      {username && <button onClick={handleLogout} className={linkCls({ isActive: false })}>Sair</button>}
+    </>
+  );
 
   return (
     <>
@@ -23,9 +50,7 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden sm:flex gap-8" aria-label="Principal">
-            {navLinks.map(({ to, label }) => (
-              <NavLink key={to} to={to} end className={linkCls}>{label}</NavLink>
-            ))}
+            {links}
           </nav>
 
           <button
@@ -43,11 +68,7 @@ export default function Navbar() {
 
         {menuOpen && (
           <nav className="sm:hidden px-4 pb-3 text-lg animate-fade-in" aria-label="Principal">
-            {navLinks.map(({ to, label }) => (
-              <NavLink key={to} to={to} end className={linkCls} onClick={() => setMenuOpen(false)}>
-                {label}
-              </NavLink>
-            ))}
+            {links}
           </nav>
         )}
       </header>

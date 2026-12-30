@@ -61,9 +61,9 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 ## v0.5: Login
 
-- [ ] Tabela de usuários, com senha protegida por hash
-- [ ] Só quem está logado cadastra, edita e exclui; ver o catálogo continua livre
-- [ ] Tela de login no novo visual
+- [x] Tabela de usuários, com senha protegida por hash
+- [x] Só quem está logado cadastra, edita e exclui; ver o catálogo continua livre
+- [x] Tela de login no novo visual
 
 **Pronto quando:** a API recusar alterações de quem não fez login.
 **Conceito novo:** Spring Security.
@@ -80,14 +80,16 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 - [ ] Escolher a hospedagem da API e do PostgreSQL
 - [ ] Senhas e endereços em variáveis de ambiente
-- [ ] Definir `VITE_API_URL` na Vercel e remover a MockAPI do código
+- [ ] Encaminhar `/api` da Vercel para a API, para o cookie de login funcionar, e marcar o cookie como `Secure`
+- [ ] Limitar tentativas de login
+- [ ] Definir `VITE_API_URL=/api` na Vercel e remover a MockAPI do código
 
 **Pronto quando:** o site publicado usar a API própria.
 **Depende de:** v0.4 e v0.5, porque sem login qualquer pessoa poderia apagar produtos.
 
 ## Ideias em aberto
 
-- **Avaliação com estrelas:** hoje a nota é sorteada no cadastro. Decidir entre avaliações de verdade e remover.
+- **Avaliação com estrelas:** produtos novos nascem sem nota. Decidir entre avaliações de verdade e remover.
 - **Ação do visitante:** decidir se ele só olha os produtos ou também monta um carrinho ou chama no WhatsApp.
 
 ## Como trabalhamos

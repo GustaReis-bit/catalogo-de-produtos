@@ -2,8 +2,9 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } fr
 import { Link, useNavigate } from 'react-router-dom';
 import CategoryArt from './CategoryArt';
 import ProductCard from './ProductCard';
-import { canUpload, shrinkPhoto, uploadImage } from '../api/images';
-import { createProduct, updateProduct } from '../api/products';
+import { shrinkPhoto, uploadImage } from '../api/images';
+import { createProduct, hasBackend, updateProduct } from '../api/products';
+import { isUnauthorized } from '../api/session';
 import { rememberPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORIES, CATEGORY_PT } from '../types';
 import type { Product, ProductFormData } from '../types';
@@ -70,9 +71,10 @@ export default function ProductForm({ product }: { product?: Product }) {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveError, setSaveError] = useState('');
   // Foto escolhida no computador; só é enviada ao salvar.
   const [photo, setPhoto] = useState<Blob | null>(null);
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -91,11 +93,14 @@ export default function ProductForm({ product }: { product?: Product }) {
     const file = e.target.files?.[0];
     e.target.value = ''; // permite escolher o mesmo arquivo de novo
     if (!file) return;
+    setPreparingPhoto(true); // salvar agora perderia a foto
     try {
       const small = await shrinkPhoto(file);
       setImage(URL.createObjectURL(small), small);
     } catch {
       setErrors((prev) => ({ ...prev, image: 'Não conseguimos abrir este arquivo. Use uma foto JPG, PNG ou WebP.' }));
+    } finally {
+      setPreparingPhoto(false);
     }
   };
 
@@ -112,7 +117,7 @@ export default function ProductForm({ product }: { product?: Product }) {
     }
 
     setSubmitting(true);
-    setSaveFailed(false);
+    setSaveError('');
 
     try {
       const data = toData(form);
@@ -122,8 +127,10 @@ export default function ProductForm({ product }: { product?: Product }) {
       navigate(`/product/${saved.id}`, {
         state: { product: saved, notice: product ? 'Alterações salvas' : 'Produto criado' },
       });
-    } catch {
-      setSaveFailed(true);
+    } catch (err) {
+      setSaveError(isUnauthorized(err)
+        ? 'Sua sessão terminou. O que você escreveu continua aqui: entre de novo em outra aba e salve.'
+        : 'Não foi possível salvar. O que você escreveu continua aqui; confira a conexão e tente de novo.');
       setSubmitting(false);
     }
   };
@@ -185,7 +192,7 @@ export default function ProductForm({ product }: { product?: Product }) {
           <p id="category-msg" className="mt-1 text-red-300">{errors.category}</p>
         </fieldset>
 
-        {canUpload && (
+        {hasBackend && (
           <div>
             <span className="block font-medium text-ink-200 mb-1.5">Foto (opcional)</span>
             {/* O campo de arquivo cobre a área toda: clicar e arrastar funcionam sem código extra. */}
@@ -206,7 +213,7 @@ export default function ProductForm({ product }: { product?: Product }) {
             <p role="alert" className="mt-1 text-red-300">{errors.image}</p>
           </div>
         ) : (
-          <Field label={canUpload ? 'Ou cole o endereço de uma foto' : 'Endereço da foto (opcional)'} name="image"
+          <Field label={hasBackend ? 'Ou cole o endereço de uma foto' : 'Endereço da foto (opcional)'} name="image"
             error={errors.image} hint="Sem foto, ou se ela não abrir, aparece o desenho da categoria.">
             <input type="url" maxLength={2048} placeholder="https://exemplo.com/foto.jpg" {...field('image')} />
           </Field>
@@ -214,12 +221,12 @@ export default function ProductForm({ product }: { product?: Product }) {
 
         <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
           <Link to={product ? `/product/${product.id}` : '/catalogo'} className="btn btn-outline flex-1">Cancelar</Link>
-          <button type="submit" disabled={submitting} className="btn btn-primary flex-1">
-            {submitting ? 'Salvando...' : product ? 'Salvar alterações' : 'Criar produto'}
+          <button type="submit" disabled={submitting || preparingPhoto} className="btn btn-primary flex-1">
+            {submitting ? 'Salvando...' : preparingPhoto ? 'Preparando a foto...' : product ? 'Salvar alterações' : 'Criar produto'}
           </button>
         </div>
         <p role="alert" className="text-red-300">
-          {saveFailed && 'Não foi possível salvar. O que você escreveu continua aqui; confira a conexão e tente de novo.'}
+          {saveError}
         </p>
       </form>
 
