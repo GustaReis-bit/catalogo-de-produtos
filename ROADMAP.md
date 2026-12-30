@@ -52,9 +52,9 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 ## v0.4: Upload de imagens
 
-- [ ] Endpoint que recebe a foto, com limite de tamanho e de tipo
-- [ ] Formulário enviando o arquivo de verdade
-- [ ] Decidir onde guardar as fotos, já pensando na hospedagem
+- [x] Endpoint que recebe a foto, com limite de tamanho e de tipo
+- [x] Formulário enviando o arquivo de verdade
+- [x] Fotos guardadas no PostgreSQL: hospedagens gratuitas costumam apagar arquivos em disco a cada reinício
 
 **Pronto quando:** a foto enviada do computador continuar aparecendo depois de recarregar a página.
 **Conceito novo:** upload de arquivos (`MultipartFile`).

@@ -142,7 +142,7 @@ Abra `http://localhost:5173` no navegador.
 
 - Em desenvolvimento, o front usa a API de `backend/` (`.env.development` + proxy do Vite).
 - Em produção, usa a MockAPI enquanto a variável `VITE_API_URL` não for definida na hospedagem.
-- O cadastro de produto gera nota fictícia e timestamp automaticamente.
+- As fotos enviadas são reduzidas no navegador e guardadas no PostgreSQL. As que nenhum produto usa são apagadas depois de uma hora, no envio seguinte.
 
 ---
 
@@ -151,6 +151,5 @@ Abra `http://localhost:5173` no navegador.
 - Autenticação de usuário
 - Paginação e ordenação
 - Filtro avançado por faixa de preço e estoque
-- Upload real de imagem
 - Hospedagem do backend
 

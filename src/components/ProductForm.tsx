@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } fr
 import { Link, useNavigate } from 'react-router-dom';
 import CategoryArt from './CategoryArt';
 import ProductCard from './ProductCard';
+import { canUpload, shrinkPhoto, uploadImage } from '../api/images';
 import { createProduct, updateProduct } from '../api/products';
 import { rememberPhoto } from '../hooks/useExpandingPhoto';
 import { CATEGORIES, CATEGORY_PT } from '../types';
@@ -20,6 +21,9 @@ const toData = (form: FormState): ProductFormData => ({
   stock: Number(form.stock),
 });
 
+/** Foto escolhida agora (blob:) ou já guardada na API; o resto é endereço digitado. */
+const isPhotoFile = (image: string) => image.startsWith('blob:') || image.startsWith('/api/images/');
+
 /** Mesmas regras do backend (ProductRequest.java). */
 function validate(form: FormState): FormErrors {
   const { name, description, price, stock, image } = toData(form);
@@ -32,7 +36,7 @@ function validate(form: FormState): FormErrors {
   else if (price !== Number(price.toFixed(2))) errs.price = 'Use no máximo 2 casas decimais';
   if (!form.stock) errs.stock = 'Informe a quantidade; pode ser 0';
   else if (!Number.isInteger(stock) || stock < 0 || stock > 2147483647) errs.stock = 'Use um número inteiro, de 0 em diante';
-  if (image && !/^https?:\/\/.+\..+/.test(image)) errs.image = 'O endereço deve começar com http:// ou https://';
+  if (image && !isPhotoFile(image) && !/^https?:\/\/.+\..+/.test(image)) errs.image = 'O endereço deve começar com http:// ou https://';
   return errs;
 }
 
@@ -67,12 +71,32 @@ export default function ProductForm({ product }: { product?: Product }) {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // Foto escolhida no computador; só é enviada ao salvar.
+  const [photo, setPhoto] = useState<Blob | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const setImage = (image: string, newPhoto: Blob | null = null) => {
+    setPhoto(newPhoto);
+    setForm((prev) => ({ ...prev, image }));
+    setErrors((prev) => ({ ...prev, image: undefined }));
+  };
+
+  const handlePhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!file) return;
+    try {
+      const small = await shrinkPhoto(file);
+      setImage(URL.createObjectURL(small), small);
+    } catch {
+      setErrors((prev) => ({ ...prev, image: 'Não conseguimos abrir este arquivo. Use uma foto JPG, PNG ou WebP.' }));
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -91,7 +115,9 @@ export default function ProductForm({ product }: { product?: Product }) {
     setSaveFailed(false);
 
     try {
-      const saved = product ? await updateProduct(product.id, toData(form)) : await createProduct(toData(form));
+      const data = toData(form);
+      if (photo) data.image = await uploadImage(photo);
+      const saved = product ? await updateProduct(product.id, data) : await createProduct(data);
       rememberPhoto(saved.id, previewRef.current?.querySelector('[data-photo]') ?? null);
       navigate(`/product/${saved.id}`, {
         state: { product: saved, notice: product ? 'Alterações salvas' : 'Produto criado' },
@@ -159,10 +185,32 @@ export default function ProductForm({ product }: { product?: Product }) {
           <p id="category-msg" className="mt-1 text-red-300">{errors.category}</p>
         </fieldset>
 
-        <Field label="Endereço da foto (opcional)" name="image" error={errors.image}
-          hint="Sem foto, ou se ela não abrir, aparece o desenho da categoria.">
-          <input type="url" maxLength={2048} placeholder="https://exemplo.com/foto.jpg" {...field('image')} />
-        </Field>
+        {canUpload && (
+          <div>
+            <span className="block font-medium text-ink-200 mb-1.5">Foto (opcional)</span>
+            {/* O campo de arquivo cobre a área toda: clicar e arrastar funcionam sem código extra. */}
+            <div className="photo-drop">
+              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto do computador"
+                onChange={handlePhoto} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              <span className="font-semibold">
+                {isPhotoFile(form.image) ? 'Trocar a foto' : 'Escolha uma foto ou arraste até aqui'}
+              </span>
+              <span className="text-ink-300">JPG, PNG ou WebP</span>
+            </div>
+          </div>
+        )}
+
+        {isPhotoFile(form.image) ? (
+          <div>
+            <button type="button" onClick={() => setImage('')} className="btn btn-outline">Remover foto</button>
+            <p role="alert" className="mt-1 text-red-300">{errors.image}</p>
+          </div>
+        ) : (
+          <Field label={canUpload ? 'Ou cole o endereço de uma foto' : 'Endereço da foto (opcional)'} name="image"
+            error={errors.image} hint="Sem foto, ou se ela não abrir, aparece o desenho da categoria.">
+            <input type="url" maxLength={2048} placeholder="https://exemplo.com/foto.jpg" {...field('image')} />
+          </Field>
+        )}
 
         <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
           <Link to={product ? `/product/${product.id}` : '/catalogo'} className="btn btn-outline flex-1">Cancelar</Link>
