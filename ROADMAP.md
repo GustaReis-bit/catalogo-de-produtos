@@ -83,7 +83,7 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 - [x] Encaminhar `/api` da Vercel para a API, para o cookie de login funcionar, e marcar o cookie como `Secure`
 - [x] Limitar tentativas de login
 - [x] Remover a MockAPI do código
-- [ ] Criar o banco e publicar, seguindo o `HOSPEDAGEM.md`
+- [x] Criar o banco e publicar, seguindo o `HOSPEDAGEM.md`
 
 **Pronto quando:** o site publicado usar a API própria.
 **Depende de:** v0.4 e v0.5, porque sem login qualquer pessoa poderia apagar produtos.
