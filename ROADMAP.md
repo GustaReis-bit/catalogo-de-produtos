@@ -45,7 +45,7 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 ## v0.3: Testes automáticos em cada PR
 
-- [ ] GitHub Actions rodando lint e build do front e testes do back
+- [x] GitHub Actions rodando lint e build do front e testes do back
 
 **Pronto quando:** todo PR mostrar no GitHub se passou ou quebrou.
 **Conceito novo:** integração contínua (CI).
