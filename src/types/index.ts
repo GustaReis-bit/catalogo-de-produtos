@@ -15,6 +15,27 @@ export interface Product {
 
 export type ProductFormData = Omit<Product, 'id' | 'createdAt' | 'rating'>;
 
+// ─── Busca de produtos ────────────────────────────────────────────────────────
+
+/** Tudo é opcional: o que falta não filtra. Mesmos nomes dos parâmetros da API. */
+export interface ProductQuery {
+  text?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: boolean;
+  order?: 'NEWEST' | 'CHEAPEST' | 'PRICIEST';
+  /** Começa em 0 */
+  page?: number;
+  size?: number;
+}
+
+export interface ProductPage {
+  items: Product[];
+  /** Total encontrado, somando todas as páginas */
+  total: number;
+}
+
 // ─── Tipos de resposta da API ─────────────────────────────────────────────────
 
 export interface ApiError {

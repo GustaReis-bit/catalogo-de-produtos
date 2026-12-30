@@ -1,37 +1,38 @@
 import { useState, useEffect } from 'react';
-import { fetchProducts, fetchProductById } from '../api/products';
-import type { Product, LoadingState } from '../types';
+import { searchProducts, fetchProductById } from '../api/products';
+import type { Product, ProductPage, ProductQuery, LoadingState } from '../types';
 
-// ─── Hook de produtos ─────────────────────────────────────────────────────────
+// ─── Hook de busca de produtos ────────────────────────────────────────────────
 
-export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [status, setStatus] = useState<LoadingState>('loading');
+const EMPTY: ProductPage = { items: [], total: 0 };
+
+/** Ao mudar a busca, mantém o resultado anterior (com `updating`) até o novo chegar. */
+export function useProducts(query: ProductQuery) {
+  // Texto em vez de objeto: o efeito só roda quando a busca muda de verdade.
+  const key = JSON.stringify(query);
+  const [result, setResult] = useState<{ key: string; page: ProductPage; failed: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  // Carrega a lista ao abrir a página e a cada nova tentativa.
   useEffect(() => {
+    // Uma resposta atrasada não pode passar por cima de uma busca mais nova.
     let cancelled = false;
 
-    fetchProducts()
-      .then((data) => {
-        if (cancelled) return;
-        setProducts(data);
-        setStatus('success');
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
-      });
+    searchProducts(JSON.parse(key))
+      .then((page) => { if (!cancelled) setResult({ key, page, failed: false }); })
+      .catch(() => { if (!cancelled) setResult({ key, page: EMPTY, failed: true }); });
 
     return () => { cancelled = true; };
-  }, [attempt]);
+  }, [key, attempt]);
 
   const refetch = () => {
-    setStatus('loading');
+    setResult(null);
     setAttempt((n) => n + 1);
   };
 
-  return { products, status, refetch };
+  const status: LoadingState = !result ? 'loading' : result.failed ? 'error' : 'success';
+  const { items, total } = result?.page ?? EMPTY;
+
+  return { products: items, total, status, updating: !!result && result.key !== key, refetch };
 }
 
 // ─── Hook de produto único ────────────────────────────────────────────────────

@@ -70,8 +70,8 @@ Refazer todas as telas, com muito mais detalhe e animação, sempre usando os da
 
 ## v0.6: Busca e paginação no servidor
 
-- [ ] Busca, filtro por categoria e faixa de preço feitos no banco
-- [ ] Paginação e ordenação
+- [x] Busca, filtro por categoria e faixa de preço feitos no banco
+- [x] Paginação e ordenação
 
 **Pronto quando:** o front carregar só uma página de produtos por vez.
 **Conceito novo:** consultas e `Pageable` no Spring Data.

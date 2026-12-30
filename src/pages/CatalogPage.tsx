@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
 import ProductList from '../components/ProductList';
-import { useProducts } from '../hooks/useProducts';
 import { useSession } from '../hooks/useSession';
 
 export default function CatalogPage() {
-  const { products, status, refetch } = useProducts();
   const { canEdit } = useSession();
 
   return (
@@ -24,12 +22,7 @@ export default function CatalogPage() {
         </Link>}
       </div>
 
-      <ProductList
-        products={products}
-        loading={status === 'loading'}
-        error={status === 'error'}
-        onRetry={refetch}
-      />
+      <ProductList />
     </main>
   );
 }
